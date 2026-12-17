@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-tw">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha256-wiz7ZSCn/btzhjKDQBms9Hx4sSeUYsDrTLg7roPstac=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.19.2","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12},"copycode":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"trigger":"auto","top_n_per_article":3,"unescape":true,"preload":true}}</script><script src="/js/config.js"></script>
+
+    <meta name="description" content="MedGemma 2 是 Google 以 Gemma 4 為基礎的醫療開放模型。本文介紹它的兩個版本、新功能與病理評測結果，再以 llama-server 在本機載入 GGUF ，用 TypeScript 從全玻片影像切出 tile 、逐一分析並彙整成報告，病理影像全程不離開你的電腦。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="用 llama.cpp 在本機執行 MedGemma 2：病理切片影像分析實作">
+<meta property="og:url" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/index.html">
+<meta property="og:site_name" content="爐邊雜談">
+<meta property="og:description" content="MedGemma 2 是 Google 以 Gemma 4 為基礎的醫療開放模型。本文介紹它的兩個版本、新功能與病理評測結果，再以 llama-server 在本機載入 GGUF ，用 TypeScript 從全玻片影像切出 tile 、逐一分析並彙整成報告，病理影像全程不離開你的電腦。">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:image" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/1_MedGemma_2_overview_capabilities.png">
+<meta property="og:image" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/2_llama_server_webui.png">
+<meta property="og:image" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/3_tumor_tile.jpg">
+<meta property="og:image" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/4_false_positive_tile.jpg">
+<meta property="article:published_time" content="2026-12-12T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T12:13:23.240Z">
+<meta property="article:author" content="Kun-Neng Hung">
+<meta property="article:tag" content="TypeScript">
+<meta property="article:tag" content="Gemma">
+<meta property="article:tag" content="llama.cpp">
+<meta property="article:tag" content="MedGemma">
+<meta property="article:tag" content="數位病理">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/1_MedGemma_2_overview_capabilities.png">
+
+
+<link rel="canonical" href="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/">
+
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-tw","comments":true,"permalink":"https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/","path":"2026/12/12/用-llama-cpp-在本機執行-MedGemma-2-病理切片影像分析實作/","title":"用 llama.cpp 在本機執行 MedGemma 2：病理切片影像分析實作"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>用 llama.cpp 在本機執行 MedGemma 2：病理切片影像分析實作 | 爐邊雜談</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-E8KS90DSPY"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-E8KS90DSPY","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js"></script>
+
+
+
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="Toggle navigation bar" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">爐邊雜談</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">享受片刻寧靜</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="Search" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>Home</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>About</a></li><li class="menu-item menu-item-tech-talks"><a href="/tech-talks/" rel="section"><i class="fa fa-microphone fa-fw"></i>Tech Talks</a></li><li class="menu-item menu-item-side-projects"><a href="/side-projects/" rel="section"><i class="fa fa-cube fa-fw"></i>Side Projects</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>Tags</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>Categories</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>Archives</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>Search
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup"><div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off" maxlength="80"
+           placeholder="Searching..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close" role="button">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div class="search-result-container no-result">
+  <div class="search-result-icon">
+    <i class="fa fa-spinner fa-pulse fa-5x"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          Table of Contents
+        </li>
+        <li class="sidebar-nav-overview">
+          Overview
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#MedGemma-2-%E6%98%AF%E4%BB%80%E9%BA%BC"><span class="nav-number">1.</span> <span class="nav-text">MedGemma 2 是什麼</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%A9%E5%80%8B%E7%89%88%E6%9C%AC"><span class="nav-number">1.1.</span> <span class="nav-text">兩個版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%99%E4%B8%80%E4%BB%A3%E7%9A%84%E4%B8%BB%E8%A6%81%E6%94%B9%E8%AE%8A"><span class="nav-number">1.2.</span> <span class="nav-text">這一代的主要改變</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8E%88%E6%AC%8A%E8%88%87%E4%BD%BF%E7%94%A8%E9%99%90%E5%88%B6"><span class="nav-number">1.3.</span> <span class="nav-text">授權與使用限制</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#MedGemma-2-%E7%9A%84%E7%97%85%E7%90%86%E8%83%BD%E5%8A%9B"><span class="nav-number">2.</span> <span class="nav-text">MedGemma 2 的病理能力</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%A8%93%E7%B7%B4%E8%B3%87%E6%96%99"><span class="nav-number">2.1.</span> <span class="nav-text">訓練資料</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%A9%95%E6%B8%AC%E7%B5%90%E6%9E%9C"><span class="nav-number">2.2.</span> <span class="nav-text">評測結果</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%81%A9%E5%90%88%E6%8B%BF%E4%BE%86%E5%81%9A%E4%BB%80%E9%BA%BC"><span class="nav-number">2.3.</span> <span class="nav-text">適合拿來做什麼</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%81%B8%E6%93%87-GGUF-%E6%AA%94%E6%A1%88"><span class="nav-number">3.</span> <span class="nav-text">選擇 GGUF 檔案</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%95%9F%E5%8B%95-llama-server"><span class="nav-number">4.</span> <span class="nav-text">啟動 llama-server</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AF%A6%E4%BD%9C%EF%BC%9A%E5%88%86%E6%9E%90%E7%97%85%E7%90%86%E5%88%87%E7%89%87"><span class="nav-number">5.</span> <span class="nav-text">實作：分析病理切片</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%A9%9F-1%EF%BC%9A%E5%BB%BA%E7%AB%8B%E5%B0%88%E6%A1%88"><span class="nav-number">5.1.</span> <span class="nav-text">步驟 1：建立專案</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%A9%9F-2%EF%BC%9A%E5%BE%9E-WSI-%E5%88%87%E5%87%BA-tile"><span class="nav-number">5.2.</span> <span class="nav-text">步驟 2：從 WSI 切出 tile</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%A9%9F-3%EF%BC%9A%E5%88%86%E6%9E%90%E5%96%AE%E4%B8%80-tile"><span class="nav-number">5.3.</span> <span class="nav-text">步驟 3：分析單一 tile</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%A9%9F-4%EF%BC%9A%E5%BD%99%E6%95%B4%E6%95%B4%E5%BC%B5%E5%88%87%E7%89%87"><span class="nav-number">5.4.</span> <span class="nav-text">步驟 4：彙整整張切片</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A5%E9%A9%9F-5%EF%BC%9A%E5%9F%B7%E8%A1%8C"><span class="nav-number">5.5.</span> <span class="nav-text">步驟 5：執行</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AF%A6%E6%B8%AC%E7%B5%90%E6%9E%9C"><span class="nav-number">6.</span> <span class="nav-text">實測結果</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B8%AC%E8%A9%A6%E6%96%B9%E6%B3%95"><span class="nav-number">6.1.</span> <span class="nav-text">測試方法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B5%90%E6%9E%9C"><span class="nav-number">6.2.</span> <span class="nav-text">結果</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B4%E5%BC%B5%E5%88%87%E7%89%87"><span class="nav-number">6.3.</span> <span class="nav-text">整張切片</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A6%82%E4%BD%95%E8%A7%A3%E8%AE%80%E9%80%99%E4%BA%9B%E6%95%B8%E5%AD%97"><span class="nav-number">6.4.</span> <span class="nav-text">如何解讀這些數字</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B8%B8%E8%A6%8B%E9%99%B7%E9%98%B1"><span class="nav-number">7.</span> <span class="nav-text">常見陷阱</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BB%B6%E4%BC%B8%E6%87%89%E7%94%A8"><span class="nav-number">8.</span> <span class="nav-text">延伸應用</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%97%85%E7%90%86%E5%A0%B1%E5%91%8A%E7%B5%90%E6%A7%8B%E5%8C%96"><span class="nav-number">8.1.</span> <span class="nav-text">病理報告結構化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%90%AD%E9%85%8D%E5%B7%A5%E5%85%B7%E5%91%BC%E5%8F%AB"><span class="nav-number">8.2.</span> <span class="nav-text">搭配工具呼叫</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%B8%BD%E7%B5%90"><span class="nav-number">9.</span> <span class="nav-text">總結</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">Kun-Neng Hung</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">24</span>
+          <span class="site-state-item-name">posts</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">14</span>
+        <span class="site-state-item-name">categories</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">23</span>
+        <span class="site-state-item-name">tags</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/kun-neng" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;kun-neng" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.linkedin.com/in/kunneng" title="LinkedIn → https:&#x2F;&#x2F;www.linkedin.com&#x2F;in&#x2F;kunneng" rel="noopener me" target="_blank"><i class="fab fa-linkedin fa-fw"></i>LinkedIn</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://medium.com/@kunneng.hung" title="Medium → https:&#x2F;&#x2F;medium.com&#x2F;@kunneng.hung" rel="noopener me" target="_blank"><i class="fab fa-medium fa-fw"></i>Medium</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-tw">
+    <link itemprop="mainEntityOfPage" href="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="Kun-Neng Hung">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="爐邊雜談">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="用 llama.cpp 在本機執行 MedGemma 2：病理切片影像分析實作 | 爐邊雜談">
+      <meta itemprop="description" content="MedGemma 2 是 Google 以 Gemma 4 為基礎的醫療開放模型。本文介紹它的兩個版本、新功能與病理評測結果，再以 llama-server 在本機載入 GGUF ，用 TypeScript 從全玻片影像切出 tile 、逐一分析並彙整成報告，病理影像全程不離開你的電腦。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          用 llama.cpp 在本機執行 MedGemma 2：病理切片影像分析實作
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">Posted on</span>
+
+      <time title="Created: 2026-12-12 20:00:00" itemprop="dateCreated datePublished" datetime="2026-12-12T20:00:00+08:00">2026-12-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">Edited on</span>
+      <time title="Modified: 2026-12-17 20:13:23" itemprop="dateModified" datetime="2026-12-17T20:13:23+08:00">2026-12-17</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">In</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI/" itemprop="url" rel="index"><span itemprop="name">AI</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+            <div class="post-description">MedGemma 2 是 Google 以 Gemma 4 為基礎的醫療開放模型。本文介紹它的兩個版本、新功能與病理評測結果，再以 llama-server 在本機載入 GGUF ，用 TypeScript 從全玻片影像切出 tile 、逐一分析並彙整成報告，病理影像全程不離開你的電腦。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>病理切片數位化之後，一張全玻片影像（ Whole Slide Image ， WSI ）動輒數 GB ，而且屬於病人的醫療資料，多數醫院不會允許把它上傳到雲端 AI 服務。 Google 於 2026 年 12 月 3 日發布的 <a target="_blank" rel="noopener" href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">MedGemma 2</a> 是以 Gemma 4 為基礎、針對醫療領域訓練的開放權重模型，訓練資料包含組織病理影像，最小的版本可以在一般電腦上執行。本文先介紹 MedGemma 2 與它在病理任務上的實際表現，再以 <a target="_blank" rel="noopener" href="https://github.com/ggml-org/llama.cpp"><code>llama.cpp</code></a> 的 <code>llama-server</code> 在本機載入模型，實作一套「從 WSI 切出 tile 、逐一分析、彙整成報告」的流程。</p>
+<blockquote>
+<p><strong>注意：</strong> MedGemma 2 不是臨床等級的工具。 Google 在<a target="_blank" rel="noopener" href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">發布文章</a>中說明，它的輸出不應直接用於臨床診斷、病人處置或治療建議，結果都必須經過獨立驗證。本文的程式只適合研究、教學與工具開發，不能取代病理醫師判讀。</p>
+</blockquote>
+<blockquote>
+<p>本文的模型規格與官方評測數據取自 2026 年 12 月的 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card">MedGemma 2 model card</a>；指令與實測數據則於 Windows 11 、 RTX 3060 Ti 8 GB 、以 <code>winget</code> 安裝的 <code>llama.cpp</code> （ Vulkan 版， build 12199 ）上驗證。</p>
+</blockquote>
+<h2 id="MedGemma-2-是什麼"><a href="#MedGemma-2-是什麼" class="headerlink" title="MedGemma 2 是什麼"></a>MedGemma 2 是什麼</h2><p>MedGemma 屬於 Google 的 <a target="_blank" rel="noopener" href="http://goo.gle/hai-def">Health AI Developer Foundations</a> （ HAI-DEF ）系列，定位是給醫療 AI 開發者的基礎模型，而不是直接給醫師使用的產品。第一代 MedGemma 於 2025 年推出，建立在 Gemma 3 上； MedGemma 1.5 加入了 CT 、 MRI 與全玻片病理影像的支援。 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card">MedGemma 2</a> 則改以 Gemma 4 為基礎，重點從「回答醫學問題」轉向「完成多步驟的臨床工作流程」。</p>
+<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/1_MedGemma_2_overview_capabilities.png" class="" title="MedGemma 2 的兩個版本與支援的能力">
+
+<p>上圖是 Google 整理的 MedGemma 2 能力總覽（圖片來源： <a target="_blank" rel="noopener" href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">Introducing MedGemma 2</a>），分成四類：</p>
+<ul>
+<li><strong>2D 影像</strong>：病理、皮膚科、眼科與放射科影像。</li>
+<li><strong>臨床音訊</strong>：可以先用 Google 的醫療語音辨識模型 MedASR 轉成文字，或由 E4B 直接接收音訊。</li>
+<li><strong>文字</strong>：非結構化的病歷文字、 FHIR 格式的病歷紀錄，以及臨床推理。<blockquote>
+<p>FHIR （ Fast Healthcare Interoperability Resources ）是 HL7 組織制定的醫療資料交換標準，把病人、檢驗結果、用藥等資料定義成統一格式的 JSON 資源，並透過 REST API 存取，是目前電子病歷系統對外交換資料的主流格式。</p>
+</blockquote>
+</li>
+<li><strong>代理程式能力</strong>：多步驟的工具呼叫、產生程式碼、依據參考資料回答（ grounding ），以及從文件中擷取內容。</li>
+</ul>
+<h3 id="兩個版本"><a href="#兩個版本" class="headerlink" title="兩個版本"></a>兩個版本</h3><p>MedGemma 2 有兩個版本，模型架構與 Gemma 4 相同，沒有額外修改：</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>MedGemma 2 E4B</th>
+<th>MedGemma 2 26B MoE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>架構</td>
+<td>Dense</td>
+<td>Mixture-of-Experts （ 128 個專家，每個 token 啟用 8 個 ＋ 1 個共用專家）</td>
+</tr>
+<tr>
+<td>參數量</td>
+<td>約 8B （含 per-layer embedding ），有效參數 4.5B</td>
+<td>25.2B ，每個 token 啟用 3.8B</td>
+</tr>
+<tr>
+<td>輸入</td>
+<td>文字、影像、音訊</td>
+<td>文字、影像</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>驗證至 128K token</td>
+<td>驗證至 128K token</td>
+</tr>
+<tr>
+<td>BF16 記憶體需求</td>
+<td>約 18 GB</td>
+<td>約 58 GB</td>
+</tr>
+<tr>
+<td>Hugging Face</td>
+<td><a target="_blank" rel="noopener" href="https://huggingface.co/google/medgemma-2-E4B-it"><code>google/medgemma-2-E4B-it</code></a></td>
+<td><a target="_blank" rel="noopener" href="https://huggingface.co/google/medgemma-2-26B-A4B-it"><code>google/medgemma-2-26B-A4B-it</code></a></td>
+</tr>
+</tbody></table>
+<p>影像輸入可以是單張 2D 影像、依序排列的 CT &#x2F; MRI 切面，或影片畫面。 E4B 另外有 Google 官方的 4 位元 <a target="_blank" rel="noopener" href="https://huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm">LiteRT-LM 版本</a>，約 4–5 GB 記憶體就能在手機上離線執行。</p>
+<h3 id="這一代的主要改變"><a href="#這一代的主要改變" class="headerlink" title="這一代的主要改變"></a>這一代的主要改變</h3><ul>
+<li><strong>原生工具呼叫</strong>：模型會判斷自己缺少哪些資訊，產生 FHIR 或 SQL 查詢去讀取病歷，或寫 Python 程式計算臨床評分與公式（例如由年齡、體重與血液檢驗值估算腎功能），再交給隔離環境執行。 MedGemma 1.5 不支援原生工具呼叫。</li>
+<li><strong>依據參考資料回答</strong>：可以把指引、文獻或院內規範放進 prompt ，模型會根據這些資料回答並標註引用的段落。</li>
+<li><strong>長篇病歷與文件理解</strong>：可以處理長達 128K token 的電子病歷，也能把檢驗報告 PDF 轉成 JSON 。</li>
+<li><strong>影像編碼器改用 Gemma 4 原生版本</strong>： MedGemma 1 與 1.5 使用以 MedSigLIP 為基礎的影像編碼器， MedGemma 2 則直接使用 Gemma 4 的影像編碼器，沒有另外做醫療影像的預訓練。醫療知識主要來自後訓練階段。</li>
+</ul>
+<h3 id="授權與使用限制"><a href="#授權與使用限制" class="headerlink" title="授權與使用限制"></a>授權與使用限制</h3><p>MedGemma 2 採用 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/terms">HAI-DEF 使用條款</a>，而不是 Gemma 4 的 Apache 2.0 。 Google 官方的 Hugging Face repo 需要先登入並同意條款才能下載，同時要遵守<a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/prohibited-use-policy">禁止用途政策</a>。用於商業產品之前，請先讀過完整條款。</p>
+<h2 id="MedGemma-2-的病理能力"><a href="#MedGemma-2-的病理能力" class="headerlink" title="MedGemma 2 的病理能力"></a>MedGemma 2 的病理能力</h2><h3 id="訓練資料"><a href="#訓練資料" class="headerlink" title="訓練資料"></a>訓練資料</h3><p>依 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card">model card</a> 的說明， MedGemma 2 的後訓練資料包含四組去識別化的組織病理 WSI ，來自歐洲與美國的醫院、生物資料庫與受託研究機構，涵蓋大腸、攝護腺、淋巴結與肺臟，以 H&amp;E 染色為主，部分包含免疫組織化學（ IHC ）染色。 H&amp;E （蘇木精－伊紅染色）是病理切片最常用的染色，細胞核會染成藍紫色，細胞質與周圍的基質則染成粉紅色； IHC 則是用抗體標示特定的蛋白質，常用來確認腫瘤的種類。公開資料則列出了 <a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/">CAMELYON16 與 CAMELYON17</a> （淋巴結轉移偵測）。</p>
+<h3 id="評測結果"><a href="#評測結果" class="headerlink" title="評測結果"></a>評測結果</h3><p>Model card 中唯一的病理評測是 PathMCQA ：從乳癌、子宮頸癌與攝護腺癌的病理影像出題，以 3 到 9 個選項的選擇題測試組織辨識、分級與亞型判斷。這是 Google 的內部資料集，細節見 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2604.05081">MedGemma 1.5 技術報告</a>。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>PathMCQA 準確率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gemma 4 E4B</td>
+<td>42.7</td>
+</tr>
+<tr>
+<td><strong>MedGemma 2 E4B</strong></td>
+<td><strong>63.3</strong></td>
+</tr>
+<tr>
+<td>MedGemma 1.5 4B</td>
+<td>70.0</td>
+</tr>
+<tr>
+<td>Gemma 4 26B</td>
+<td>49.6</td>
+</tr>
+<tr>
+<td><strong>MedGemma 2 26B MoE</strong></td>
+<td><strong>68.0</strong></td>
+</tr>
+</tbody></table>
+<p>這張表有三個重點：</p>
+<ul>
+<li><strong>比 Gemma 4 進步很多</strong>：同樣大小的模型，醫療後訓練讓準確率提高約 20 個百分點。</li>
+<li><strong>病理不是這一代的強項</strong>： MedGemma 2 E4B 比上一代的 MedGemma 1.5 4B 低 6.7 個百分點，連 26B MoE 也沒有追上。 Model card 的其他影像評測也有類似情況，皮膚科選擇題與 MIMIC-CXR 胸部 X 光分類同樣是 MedGemma 1.5 4B 較高。這一代的進步集中在文字推理、工具呼叫與病歷理解，例如 MedQA （美國醫師執照考試形式的選擇題）從 69.1 提高到 82.3 。</li>
+<li><strong>沒有 WSI 層級的評測</strong>： Model card 明確表示全玻片病理影像的評測不在本次範圍內。換句話說，「整張切片判讀」的準確度官方並沒有提供數據。</li>
+</ul>
+<h3 id="適合拿來做什麼"><a href="#適合拿來做什麼" class="headerlink" title="適合拿來做什麼"></a>適合拿來做什麼</h3><p>由以上數據來看，在本機把 MedGemma 2 用在病理領域，比較合理的定位是：</p>
+<ul>
+<li><strong>研究用的初步篩選</strong>：替大量 tile 加上標記，把可疑區域排在前面，供人工複核。</li>
+<li><strong>教學與標註輔助</strong>：為切片影像產生組織學描述的初稿。</li>
+<li><strong>病理報告結構化</strong>：這是 MedGemma 2 的文字與文件理解強項，例如從病理報告擷取癌症登記需要的欄位（見「延伸應用」）。</li>
+</ul>
+<p>若需要的是影像 embedding 、相似影像檢索或訓練自己的分類器， model card 建議改用 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medsiglip/model-card">MedSigLIP</a> ；病理領域也可以考慮 HAI-DEF 專為病理設計的 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/path-foundation">Path Foundation</a>。生成式模型的強項是產生文字描述，每張 tile 都要生成一段文字，處理大量影像的成本也比較高。</p>
+<h2 id="選擇-GGUF-檔案"><a href="#選擇-GGUF-檔案" class="headerlink" title="選擇 GGUF 檔案"></a>選擇 GGUF 檔案</h2><p><code>llama.cpp</code> 團隊在 Hugging Face 的 <a target="_blank" rel="noopener" href="https://huggingface.co/collections/ggml-org/medgemma-2">ggml-org&#x2F;medgemma-2</a> 集合發布了兩個版本的 GGUF 。 E4B 的檔案如下：</p>
+<table>
+<thead>
+<tr>
+<th>檔案</th>
+<th>大小</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>medgemma-2-E4B-it-Q4_K_M.gguf</code></td>
+<td>5.65 GB</td>
+<td>4 位元量化，注意力與 per-layer embedding 保留 Q8_0</td>
+</tr>
+<tr>
+<td><code>medgemma-2-E4B-it-Q8_0.gguf</code></td>
+<td>8 GB</td>
+<td>8 位元量化，與 BF16 的差異很小</td>
+</tr>
+<tr>
+<td><code>medgemma-2-E4B-it-BF16.gguf</code></td>
+<td>15.1 GB</td>
+<td>原始精度</td>
+</tr>
+<tr>
+<td><code>mmproj-medgemma-2-E4B-it-Q8_0.gguf</code></td>
+<td>560 MB</td>
+<td>影像與音訊投影層， 8 位元</td>
+</tr>
+<tr>
+<td><code>mmproj-medgemma-2-E4B-it-BF16.gguf</code></td>
+<td>992 MB</td>
+<td>影像與音訊投影層，原始精度</td>
+</tr>
+</tbody></table>
+<p>26B MoE 的 Q4_K_M 為 16.4 GB ，加上 mmproj 後超過 16 GB ，適合 24 GB 以上的顯示卡或記憶體足夠的 Mac 。 <a target="_blank" rel="noopener" href="https://unsloth.ai/docs/models/medgemma-2">Unsloth</a> 也提供另一套量化版本（例如 E4B 的 <code>UD-Q4_K_XL</code> 為 5.13 GB ），使用方式相同。</p>
+<p>在 8 GB VRAM 的顯示卡上，建議使用 <strong>E4B Q4_K_M</strong> 。 mmproj 負責把影像轉成模型看得懂的 token ，病理影像的細節（核的形態、有絲分裂）都要經過它。官方沒有評估量化對病理影像的影響， model card 也提醒量化版本與社群版本的表現可能不同，所以本文以 BF16 版本為主；實測 Q8_0 版本在 49 張測試 tile 上的結果與 BF16 完全相同，還能省下約 0.4 GB VRAM （見「實測結果」）。</p>
+<blockquote>
+<p><strong>提示：</strong> 表格為 Hugging Face 標示的十進位 GB ， Windows 檔案總管以 1024 進位顯示，看起來會小約 7% 。</p>
+</blockquote>
+<h2 id="啟動-llama-server"><a href="#啟動-llama-server" class="headerlink" title="啟動 llama-server"></a>啟動 llama-server</h2><p><code>llama.cpp</code> 的安裝方式請參考 <a href="/2026/11/05/%E7%94%A8-llama-cpp-%E8%88%87-TypeScript-%E5%AF%A6%E4%BD%9C-Gemma-4-%E8%AA%9E%E9%9F%B3%E8%BD%89%E6%96%87%E5%AD%97/" title="用 llama.cpp 與 TypeScript 實作 Gemma 4 語音轉文字">用 llama.cpp 與 TypeScript 實作 Gemma 4 語音轉文字</a> ，這裡直接從下載模型開始。 ggml-org 的 repo 不需要登入就能下載，為了能指定 mmproj 的版本，直接用 <code>curl</code> 把兩個檔案下載到 <code>models</code> 資料夾：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> models
+<span class="token function">curl</span> <span class="token parameter variable">-L</span> <span class="token parameter variable">-o</span> models/medgemma-2-E4B-it-Q4_K_M.gguf https://huggingface.co/ggml-org/medgemma-2-E4B-it-GGUF/resolve/main/medgemma-2-E4B-it-Q4_K_M.gguf
+<span class="token function">curl</span> <span class="token parameter variable">-L</span> <span class="token parameter variable">-o</span> models/mmproj-medgemma-2-E4B-it-BF16.gguf https://huggingface.co/ggml-org/medgemma-2-E4B-it-GGUF/resolve/main/mmproj-medgemma-2-E4B-it-BF16.gguf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<blockquote>
+<p>Windows PowerShell 5.1 請改打 <code>curl.exe</code> ，原因見前一篇。</p>
+</blockquote>
+<p>接著啟動伺服器：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">llama-server <span class="token parameter variable">-m</span> models/medgemma-2-E4B-it-Q4_K_M.gguf <span class="token parameter variable">--mmproj</span> models/mmproj-medgemma-2-E4B-it-BF16.gguf <span class="token parameter variable">-c</span> <span class="token number">8192</span> <span class="token parameter variable">-np</span> <span class="token number">1</span> <span class="token parameter variable">-b</span> <span class="token number">2048</span> <span class="token parameter variable">-ub</span> <span class="token number">2048</span> --image-min-tokens <span class="token number">1120</span> --image-max-tokens <span class="token number">1120</span> --reasoning-budget <span class="token number">0</span> <span class="token parameter variable">--port</span> <span class="token number">8080</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p><strong>說明：</strong></p>
+<ul>
+<li><code>-m</code> 與 <code>--mmproj</code> 分別指定模型與投影層。少了 <code>--mmproj</code> ，模型就無法接收影像。</li>
+<li><code>-c 8192</code> 設定 context 長度。預設值會沿用模型的 128K 上限，佔用大量記憶體；單張 tile 加上 prompt 約 1,200 token ，遠小於 8192 。</li>
+<li><code>-np 1</code> 只開一個處理槽位，本文的程式逐張依序處理。</li>
+<li><code>--image-min-tokens 1120 --image-max-tokens 1120</code> 把每張影像固定轉成 1,120 個 token 。 Model card 說明 MedGemma 2 的單張 2D 影像訓練與評測都使用這個預算。<strong>只設定 <code>--image-max-tokens</code> 是不夠的</strong>：它只是上限，實測 512×512 的 tile 仍只轉成約 115 個 token （整個請求 179 個 token ），一定要同時設定下限，才會放大到 1,120 個 token （整個請求 1,214 個 token ）。</li>
+<li><code>-b 2048 -ub 2048</code> 加大批次大小。 <code>-ub</code> 的預設值是 512 ，小於單張影像的 1,120 個 token 。<a target="_blank" rel="noopener" href="https://unsloth.ai/docs/models/medgemma-2">Unsloth 的說明</a>也指出，批次太小會限制 <code>llama.cpp</code> 能處理的影像 token 數。</li>
+<li><code>--reasoning-budget 0</code> 讓模型一開始思考就立刻結束。請求中已經用 <code>enable_thinking: false</code> 關閉思考模式，但實測 MedGemma 2 仍會<strong>自行開始思考</strong>，49 張 tile 中有 6 張的輸出因此用光了 <code>max_tokens</code> （詳見步驟 3 ）。加上這個參數後就不再發生。</li>
+<li>不想手動下載時，也可以改用 <code>llama-server -hf ggml-org/medgemma-2-E4B-it-GGUF:Q4_K_M</code> ，模型與 mmproj 會一併自動下載，但無法指定 mmproj 的版本。</li>
+</ul>
+<p>以這組設定，模型約 6 秒載入完成，載入並處理過影像後，整張顯示卡的 VRAM 用量為 6.9 GB （其中約 1.5 GB 是 Windows 桌面本身的用量）。</p>
+<p>伺服器啟動後，用瀏覽器開啟 <code>http://localhost:8080</code> 就是 <code>llama-server</code> 內建的聊天介面，可以先上傳一張病理影像、輸入問題，確認模型能正確讀到影像，再開始寫程式。提問前要先調整兩個設定：</p>
+<ul>
+<li>輸入框右下方的燈泡圖示（ Reasoning effort ）改為「 Off 」，關閉思考模式。</li>
+<li>點左下角的「 + 」→「 Tools 」，取消勾選內建的「 Browser 」工具。網頁介面預設會在每個請求附上 <code>get_datetime</code> 與 <code>get_info</code> 兩個工具，實測只要請求中帶有工具， MedGemma 2 就會把「這題要不要使用工具」之類的推理過程直接寫進回答，即使關閉思考模式也一樣，測試 4 次都是如此。</li>
+</ul>
+<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/2_llama_server_webui.png" class="" title="llama-server 網頁介面：上傳病理影像並提問">
+
+<p>截圖中上傳的是 CAMELYON16 的一張腫瘤 tile （出處見「實測結果」）。使用者訊息下方的「 1,199 tokens 」是整個 prompt 的長度，其中 1,120 個是影像，代表 <code>--image-min-tokens</code> 已經生效。網頁介面沒有指定 <code>temperature</code> ，會使用預設的取樣參數，同一張影像重問可能得到不同的答案：實測同一張腫瘤 tile ，有一次的回答是「無法確定是否有轉移腫瘤」。</p>
+<h2 id="實作：分析病理切片"><a href="#實作：分析病理切片" class="headerlink" title="實作：分析病理切片"></a>實作：分析病理切片</h2><p>WSI 的解析度通常在數萬乘數萬像素以上，不可能整張送進模型。標準做法是先切成小塊（ tile ），每塊單獨分析，最後再彙整。整體流程如下：</p>
+<pre class="mermaid">flowchart TB
+  A["全玻片影像<br/>金字塔 TIFF（.tif、.svs）"] -- "步驟 2：sharp<br/>約 20 倍、512×512、過濾背景" --> B["tile_x000000_y000000.png<br/>tile_x001024_y000000.png<br/>…"]
+  B -- "步驟 3：逐張送給 llama-server<br/>回傳 JSON" --> C["每張 tile 的判讀結果"]
+  C -- "步驟 4：統計並依可疑程度排序" --> D["report.json"]</pre>
+
+<blockquote>
+<p><strong>測試資料：</strong> <a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/Data/">CAMELYON16</a> 提供含病理醫師標註的淋巴結 WSI ，以 CC0 授權公開，很適合練習。但它出現在 MedGemma 2 的訓練資料中，用來評估準確度會高估模型的表現，評估時請改用模型沒看過的資料。</p>
+</blockquote>
+<h3 id="步驟-1：建立專案"><a href="#步驟-1：建立專案" class="headerlink" title="步驟 1：建立專案"></a>步驟 1：建立專案</h3><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> medgemma-pathology
+<span class="token builtin class-name">cd</span> medgemma-pathology
+<span class="token function">npm</span> init <span class="token parameter variable">-y</span>
+<span class="token function">npm</span> pkg <span class="token builtin class-name">set</span> <span class="token assign-left variable">type</span><span class="token operator">=</span>module   <span class="token comment"># 啟用 ESM ，才能使用 top-level await</span>
+<span class="token function">npm</span> i openai sharp
+<span class="token function">npm</span> i <span class="token parameter variable">-D</span> tsx @types/node  <span class="token comment"># 直接執行 TypeScript</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><strong>說明：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://sharp.pixelplumbing.com/"><code>sharp</code></a> 是以 libvips 為核心的影像處理套件，能以串流方式讀取超大的 TIFF ，不必把整張 WSI 載入記憶體。安裝時會一併下載對應平台的預先編譯檔，在 Windows 上不必另外安裝 libvips 。</li>
+<li><code>tsconfig.json</code> 與前一篇相同，記得保留 <code>&quot;types&quot;: [&quot;node&quot;]</code> ，否則 VS Code 會在 <code>node:</code> 開頭的 import 上報錯。</li>
+</ul>
+<h3 id="步驟-2：從-WSI-切出-tile"><a href="#步驟-2：從-WSI-切出-tile" class="headerlink" title="步驟 2：從 WSI 切出 tile"></a>步驟 2：從 WSI 切出 tile</h3><p>多數 WSI 是「金字塔」結構的 TIFF ：同一個檔案裡存了好幾個解析度的層級，第 0 層解析度最高，越往後越小。 <code>sharp</code> 的 <code>page</code> 參數可以指定要讀取哪一層。以下腳本會依每像素的實際大小（ microns per pixel ， MPP ）挑選接近 20 倍物鏡的層級，切成 512×512 的 tile ，並略過玻片空白的背景：</p>
+<pre class="line-numbers language-typescript" data-language="typescript"><code class="language-typescript"><span class="token comment">// tile-wsi.ts：從金字塔 TIFF 格式的 WSI 切出含組織的 tile</span>
+<span class="token keyword">import</span> <span class="token punctuation">&#123;</span> mkdir <span class="token punctuation">&#125;</span> <span class="token keyword">from</span> <span class="token string">'node:fs/promises'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> path <span class="token keyword">from</span> <span class="token string">'node:path'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> sharp <span class="token keyword">from</span> <span class="token string">'sharp'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token constant">TILE</span> <span class="token operator">=</span> <span class="token number">512</span><span class="token punctuation">;</span>       <span class="token comment">// 輸出的 tile 邊長（像素）</span>
+<span class="token keyword">const</span> <span class="token constant">TARGET_MPP</span> <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">;</span> <span class="token comment">// 每像素約 0.5 µm，相當於 20 倍物鏡</span>
+<span class="token keyword">const</span> <span class="token constant">MIN_TISSUE</span> <span class="token operator">=</span> <span class="token number">0.5</span><span class="token punctuation">;</span> <span class="token comment">// 組織至少要占 tile 的一半</span>
+
+<span class="token keyword">const</span> <span class="token punctuation">[</span>source<span class="token punctuation">,</span> outDir<span class="token punctuation">,</span> mppArg<span class="token punctuation">]</span> <span class="token operator">=</span> process<span class="token punctuation">.</span>argv<span class="token punctuation">.</span><span class="token function">slice</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>source <span class="token operator">||</span> <span class="token operator">!</span>outDir <span class="token operator">||</span> <span class="token operator">!</span>mppArg<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token string">'用法：npx tsx tile-wsi.ts &lt;WSI 路徑> &lt;輸出資料夾> &lt;第 0 層的 MPP>'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  process<span class="token punctuation">.</span><span class="token function">exit</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token comment">// #1 random access：只解碼需要的區塊，不從頭讀整個檔案</span>
+<span class="token keyword">const</span> <span class="token function-variable function">open</span> <span class="token operator">=</span> <span class="token punctuation">(</span>page<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">sharp</span><span class="token punctuation">(</span>source<span class="token punctuation">,</span> <span class="token punctuation">&#123;</span>
+  page<span class="token punctuation">,</span>
+  limitInputPixels<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+  sequentialRead<span class="token operator">:</span> <span class="token boolean">false</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// 讀取每一頁的尺寸</span>
+<span class="token keyword">const</span> <span class="token punctuation">&#123;</span> pages <span class="token operator">=</span> <span class="token number">1</span> <span class="token punctuation">&#125;</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">open</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">metadata</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> levels <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token builtin">Promise</span><span class="token punctuation">.</span><span class="token function">all</span><span class="token punctuation">(</span>
+  <span class="token builtin">Array</span><span class="token punctuation">.</span><span class="token function">from</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span> length<span class="token operator">:</span> pages <span class="token punctuation">&#125;</span><span class="token punctuation">,</span> <span class="token keyword">async</span> <span class="token punctuation">(</span>_<span class="token punctuation">,</span> page<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">const</span> <span class="token punctuation">&#123;</span> width <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> height <span class="token operator">=</span> <span class="token number">0</span> <span class="token punctuation">&#125;</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">open</span><span class="token punctuation">(</span>page<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">metadata</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">&#123;</span> page<span class="token punctuation">,</span> width<span class="token punctuation">,</span> height <span class="token punctuation">&#125;</span><span class="token punctuation">;</span>
+  <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// #2 只保留長寬比和第 0 層相近的頁面，排除玻片標籤與全景影像</span>
+<span class="token keyword">const</span> base <span class="token operator">=</span> levels<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> pyramid <span class="token operator">=</span> levels
+  <span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token punctuation">(</span>level<span class="token punctuation">)</span> <span class="token operator">=></span> Math<span class="token punctuation">.</span><span class="token function">abs</span><span class="token punctuation">(</span>level<span class="token punctuation">.</span>width <span class="token operator">/</span> level<span class="token punctuation">.</span>height <span class="token operator">/</span> <span class="token punctuation">(</span>base<span class="token punctuation">.</span>width <span class="token operator">/</span> base<span class="token punctuation">.</span>height<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">&lt;</span> <span class="token number">0.05</span><span class="token punctuation">)</span>
+  <span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span>level<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">(</span><span class="token punctuation">&#123;</span> <span class="token operator">...</span>level<span class="token punctuation">,</span> downsample<span class="token operator">:</span> base<span class="token punctuation">.</span>width <span class="token operator">/</span> level<span class="token punctuation">.</span>width <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// #3 挑選不超過目標倍率、且最接近的層級</span>
+<span class="token keyword">const</span> targetDownsample <span class="token operator">=</span> <span class="token constant">TARGET_MPP</span> <span class="token operator">/</span> <span class="token function">Number</span><span class="token punctuation">(</span>mppArg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> level <span class="token operator">=</span> pyramid
+  <span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token punctuation">(</span>l<span class="token punctuation">)</span> <span class="token operator">=></span> l<span class="token punctuation">.</span>downsample <span class="token operator">&lt;=</span> targetDownsample <span class="token operator">*</span> <span class="token number">1.01</span><span class="token punctuation">)</span>
+  <span class="token punctuation">.</span><span class="token function">sort</span><span class="token punctuation">(</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> b<span class="token punctuation">)</span> <span class="token operator">=></span> b<span class="token punctuation">.</span>downsample <span class="token operator">-</span> a<span class="token punctuation">.</span>downsample<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">??</span> pyramid<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> readSize <span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">round</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token constant">TILE</span> <span class="token operator">*</span> targetDownsample<span class="token punctuation">)</span> <span class="token operator">/</span> level<span class="token punctuation">.</span>downsample<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// 在該層要讀取的像素數</span>
+
+<span class="token comment">// #4 HSV 的飽和度 S = (max - min) / max ：組織呈粉紅與紫色，玻片空白處接近白色</span>
+<span class="token keyword">function</span> <span class="token function">tissueRatio</span><span class="token punctuation">(</span>pixels<span class="token operator">:</span> Buffer<span class="token punctuation">,</span> channels<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token builtin">number</span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">let</span> tissue <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">let</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> pixels<span class="token punctuation">.</span>length<span class="token punctuation">;</span> i <span class="token operator">+=</span> channels<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">const</span> max <span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">max</span><span class="token punctuation">(</span>pixels<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span> pixels<span class="token punctuation">[</span>i <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> pixels<span class="token punctuation">[</span>i <span class="token operator">+</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> min <span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">min</span><span class="token punctuation">(</span>pixels<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span> pixels<span class="token punctuation">[</span>i <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> pixels<span class="token punctuation">[</span>i <span class="token operator">+</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>max <span class="token operator">></span> <span class="token number">0</span> <span class="token operator">&amp;&amp;</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>max <span class="token operator">-</span> min<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">255</span><span class="token punctuation">)</span> <span class="token operator">/</span> max <span class="token operator">></span> <span class="token number">30</span><span class="token punctuation">)</span> tissue<span class="token operator">++</span><span class="token punctuation">;</span>
+  <span class="token punctuation">&#125;</span>
+  <span class="token keyword">return</span> tissue <span class="token operator">/</span> <span class="token punctuation">(</span>pixels<span class="token punctuation">.</span>length <span class="token operator">/</span> channels<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token keyword">await</span> <span class="token function">mkdir</span><span class="token punctuation">(</span>outDir<span class="token punctuation">,</span> <span class="token punctuation">&#123;</span> recursive<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">pad</span> <span class="token operator">=</span> <span class="token punctuation">(</span>n<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">String</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">padStart</span><span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token string">'0'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">let</span> count <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">let</span> top <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> top <span class="token operator">+</span> readSize <span class="token operator">&lt;=</span> level<span class="token punctuation">.</span>height<span class="token punctuation">;</span> top <span class="token operator">+=</span> readSize<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">let</span> left <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> left <span class="token operator">+</span> readSize <span class="token operator">&lt;=</span> level<span class="token punctuation">.</span>width<span class="token punctuation">;</span> left <span class="token operator">+=</span> readSize<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">const</span> <span class="token punctuation">&#123;</span> data<span class="token punctuation">,</span> info <span class="token punctuation">&#125;</span> <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">open</span><span class="token punctuation">(</span>level<span class="token punctuation">.</span>page<span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">extract</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span> left<span class="token punctuation">,</span> top<span class="token punctuation">,</span> width<span class="token operator">:</span> readSize<span class="token punctuation">,</span> height<span class="token operator">:</span> readSize <span class="token punctuation">&#125;</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">removeAlpha</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">resize</span><span class="token punctuation">(</span><span class="token constant">TILE</span><span class="token punctuation">,</span> <span class="token constant">TILE</span><span class="token punctuation">)</span> <span class="token comment">// 層級的倍率不剛好時，讀取較大範圍再縮小</span>
+      <span class="token punctuation">.</span><span class="token function">raw</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">toBuffer</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span> resolveWithObject<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">tissueRatio</span><span class="token punctuation">(</span>data<span class="token punctuation">,</span> info<span class="token punctuation">.</span>channels<span class="token punctuation">)</span> <span class="token operator">&lt;</span> <span class="token constant">MIN_TISSUE</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+      <span class="token keyword">continue</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+
+    <span class="token comment">// #5 檔名記錄第 0 層的座標</span>
+    <span class="token keyword">const</span> x <span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">round</span><span class="token punctuation">(</span>left <span class="token operator">*</span> level<span class="token punctuation">.</span>downsample<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">const</span> y <span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">round</span><span class="token punctuation">(</span>top <span class="token operator">*</span> level<span class="token punctuation">.</span>downsample<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">await</span> <span class="token function">sharp</span><span class="token punctuation">(</span>data<span class="token punctuation">,</span> <span class="token punctuation">&#123;</span> raw<span class="token operator">:</span> <span class="token punctuation">&#123;</span> width<span class="token operator">:</span> info<span class="token punctuation">.</span>width<span class="token punctuation">,</span> height<span class="token operator">:</span> info<span class="token punctuation">.</span>height<span class="token punctuation">,</span> channels<span class="token operator">:</span> info<span class="token punctuation">.</span>channels <span class="token punctuation">&#125;</span> <span class="token punctuation">&#125;</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">png</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+      <span class="token punctuation">.</span><span class="token function">toFile</span><span class="token punctuation">(</span>path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>outDir<span class="token punctuation">,</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">tile_x</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span><span class="token function">pad</span><span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">_y</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span><span class="token function">pad</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">.png</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    count<span class="token operator">++</span><span class="token punctuation">;</span>
+  <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">使用第 </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>level<span class="token punctuation">.</span>page<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string"> 頁（縮小 </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>level<span class="token punctuation">.</span>downsample<span class="token punctuation">.</span><span class="token function">toFixed</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string"> 倍），輸出 </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>count<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string"> 個 tile</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><strong>說明：</strong></p>
+<ul>
+<li>#1 <code>sequentialRead: false</code> 讓 libvips 以隨機存取的方式讀檔。預設的循序讀取適合從頭到尾處理一張圖，但切 tile 時會不斷跳到檔案的不同位置。 <code>limitInputPixels: false</code> 則解除 <code>sharp</code> 預設的像素上限， WSI 的第 0 層很容易超過。</li>
+<li>#2 <code>.svs</code> 等格式除了金字塔層級，通常還附有玻片標籤（ label ）與全景（ macro ）影像，上面可能印有病歷號或條碼。它們的長寬比和組織影像不同，用長寬比過濾就不會被當成組織切出來。容許 5% 的差距是因為各層的尺寸會補齊到 tile 的整數倍，長寬比不會完全相同。例如 CAMELYON16 的 <code>tumor_091.tif</code> 第 0 層為 61440×53760 ，第 1 層為 30720×27136 ，長寬比差了約 1% 。</li>
+<li>#3 MPP 由命令列傳入。 <code>sharp</code> 不會讀取 WSI 廠商記錄的 MPP ，而且 CAMELYON16 的 <code>.tif</code> 本身也沒有記錄解析度。以 40 倍掃描的切片，第 0 層的 MPP 約為 0.25 ；確切數值可以在 <a target="_blank" rel="noopener" href="https://qupath.github.io/">QuPath</a> 開啟切片後，於「 Image 」分頁的「 Pixel width 」查到。</li>
+<li>#4 飽和度門檻 30 是經驗值，染色較淡的切片可能需要調低。</li>
+<li>#5 檔名使用第 0 層的座標，之後可以在 QuPath 等檢視器中找回對應的位置。</li>
+<li><code>sharp</code> 透過 libvips 讀取標準的金字塔 TIFF ，例如 CAMELYON16 的 <code>.tif</code> 。 Hamamatsu 的 <code>.ndpi</code> 、 3DHISTECH 的 <code>.mrxs</code> ，以及使用 JPEG 2000 壓縮的 <code>.svs</code> 則無法直接讀取，可以先用 QuPath 匯出成 OME-TIFF ，或改用專門讀取 WSI 的 <a target="_blank" rel="noopener" href="https://openslide.org/">OpenSlide</a> 。</li>
+</ul>
+<p>本文使用 CAMELYON16 的 <code>tumor_091.tif</code> （ 521 MB ），它是資料集中最小的腫瘤切片，可以從 AWS 上的公開資料直接下載。同名的 XML 是病理醫師標註的腫瘤區域，「實測結果」一節會用到：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> slides
+<span class="token function">curl</span> <span class="token parameter variable">-L</span> <span class="token parameter variable">-o</span> slides/tumor_091.tif https://camelyon-dataset.s3.amazonaws.com/CAMELYON16/images/tumor_091.tif
+<span class="token function">curl</span> <span class="token parameter variable">-L</span> <span class="token parameter variable">-o</span> slides/tumor_091.xml https://camelyon-dataset.s3.amazonaws.com/CAMELYON16/annotations/tumor_091.xml<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+
+<p>執行方式（最後一個參數是第 0 層的 MPP ）：</p>
+<pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">npx tsx tile-wsi.ts ./slides/tumor_091.tif ./tiles/tumor_091 <span class="token number">0.25</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">使用第 1 頁（縮小 2.0 倍），輸出 709 個 tile<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>實測第 1 層有 3,180 個 tile 位置，過濾背景後留下 709 張，約 22 秒完成，輸出的 PNG 共約 500 MB 。剛開始測試時，可以先挑幾十張放到另一個資料夾，確認流程沒問題再處理整張切片。</p>
+<h3 id="步驟-3：分析單一-tile"><a href="#步驟-3：分析單一-tile" class="headerlink" title="步驟 3：分析單一 tile"></a>步驟 3：分析單一 tile</h3><p>每張 tile 要求模型回傳固定格式的 JSON ，方便後續統計。 <code>llama-server</code> 支援 OpenAI 的 <code>response_format</code> ，會依 JSON Schema 限制輸出，不會產生格式錯誤的 JSON ：</p>
+<pre class="line-numbers language-typescript" data-language="typescript"><code class="language-typescript"><span class="token comment">// analyze-tiles.ts</span>
+<span class="token keyword">import</span> <span class="token punctuation">&#123;</span> readdir<span class="token punctuation">,</span> readFile<span class="token punctuation">,</span> writeFile <span class="token punctuation">&#125;</span> <span class="token keyword">from</span> <span class="token string">'node:fs/promises'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> path <span class="token keyword">from</span> <span class="token string">'node:path'</span><span class="token punctuation">;</span>
+<span class="token keyword">import</span> OpenAI <span class="token keyword">from</span> <span class="token string">'openai'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> client <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">OpenAI</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span>
+  baseURL<span class="token operator">:</span> <span class="token string">'http://localhost:8080/v1'</span><span class="token punctuation">,</span> <span class="token comment">// 指向 llama-server</span>
+  apiKey<span class="token operator">:</span> <span class="token string">'llama.cpp'</span><span class="token punctuation">,</span>                 <span class="token comment">// 本機伺服器不驗證金鑰，填任意字串即可</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token constant">ASSESSMENTS</span> <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">'tumor present'</span><span class="token punctuation">,</span> <span class="token string">'suspicious for tumor'</span><span class="token punctuation">,</span> <span class="token string">'no tumor seen'</span><span class="token punctuation">,</span> <span class="token string">'non-diagnostic'</span><span class="token punctuation">]</span> <span class="token keyword">as</span> <span class="token keyword">const</span><span class="token punctuation">;</span>
+<span class="token keyword">type</span> <span class="token class-name">Assessment</span> <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token keyword">typeof</span> <span class="token constant">ASSESSMENTS</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token builtin">number</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+<span class="token keyword">interface</span> <span class="token class-name">TileResult</span> <span class="token punctuation">&#123;</span>
+  tissue<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
+  assessment<span class="token operator">:</span> Assessment<span class="token punctuation">;</span>
+  findings<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token comment">// #1 用 JSON Schema 限制輸出格式</span>
+<span class="token keyword">const</span> <span class="token constant">SCHEMA</span> <span class="token operator">=</span> <span class="token punctuation">&#123;</span>
+  type<span class="token operator">:</span> <span class="token string">'object'</span><span class="token punctuation">,</span>
+  properties<span class="token operator">:</span> <span class="token punctuation">&#123;</span>
+    tissue<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'string'</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    assessment<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'string'</span><span class="token punctuation">,</span> <span class="token keyword">enum</span><span class="token operator">:</span> <span class="token constant">ASSESSMENTS</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    findings<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'string'</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  required<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'tissue'</span><span class="token punctuation">,</span> <span class="token string">'assessment'</span><span class="token punctuation">,</span> <span class="token string">'findings'</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+  additionalProperties<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span>
+
+<span class="token comment">// #2 Prompt 用英文，並交代染色、器官與倍率</span>
+<span class="token keyword">const</span> <span class="token constant">SYSTEM</span> <span class="token operator">=</span> <span class="token string">'You are an expert pathologist assisting with research triage of H&amp;E-stained histopathology images.'</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token constant">PROMPT</span> <span class="token operator">=</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">This is a 512x512 pixel tile from an H&amp;E-stained lymph node whole slide image at about 20x magnification.
+Identify the tissue, state whether metastatic tumor cells are present, and describe the key histologic findings in one or two sentences.
+Use "no tumor seen" for benign tissue such as lymphocytes, adipose tissue, or stroma without tumor cells.
+Use "non-diagnostic" only if the tile is mostly empty background, out of focus, or dominated by artifacts.</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">;</span>
+
+<span class="token keyword">async</span> <span class="token keyword">function</span> <span class="token function">analyzeTile</span><span class="token punctuation">(</span>file<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token builtin">Promise</span><span class="token operator">&lt;</span>TileResult<span class="token operator">></span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">const</span> image <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">readFile</span><span class="token punctuation">(</span>file<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> completion <span class="token operator">=</span> <span class="token keyword">await</span> client<span class="token punctuation">.</span>chat<span class="token punctuation">.</span>completions<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span>
+    model<span class="token operator">:</span> <span class="token string">'medgemma-2-E4B-it'</span><span class="token punctuation">,</span> <span class="token comment">// 伺服器只載入一個模型時，這個名稱不影響結果</span>
+    messages<span class="token operator">:</span> <span class="token punctuation">[</span>
+      <span class="token punctuation">&#123;</span> role<span class="token operator">:</span> <span class="token string">'system'</span><span class="token punctuation">,</span> content<span class="token operator">:</span> <span class="token constant">SYSTEM</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+      <span class="token punctuation">&#123;</span>
+        role<span class="token operator">:</span> <span class="token string">'user'</span><span class="token punctuation">,</span>
+        content<span class="token operator">:</span> <span class="token punctuation">[</span> <span class="token comment">// #3 影像放在文字前面</span>
+          <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'image_url'</span><span class="token punctuation">,</span> image_url<span class="token operator">:</span> <span class="token punctuation">&#123;</span> url<span class="token operator">:</span> <span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">data:image/png;base64,</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>image<span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token string">'base64'</span><span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token template-punctuation string">`</span></span> <span class="token punctuation">&#125;</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+          <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'text'</span><span class="token punctuation">,</span> text<span class="token operator">:</span> <span class="token constant">PROMPT</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+        <span class="token punctuation">]</span><span class="token punctuation">,</span>
+      <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    temperature<span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token comment">// #4 盡量讓同一張 tile 得到相同結果</span>
+    max_tokens<span class="token operator">:</span> <span class="token number">512</span><span class="token punctuation">,</span>
+    response_format<span class="token operator">:</span> <span class="token punctuation">&#123;</span>
+      type<span class="token operator">:</span> <span class="token string">'json_schema'</span><span class="token punctuation">,</span>
+      json_schema<span class="token operator">:</span> <span class="token punctuation">&#123;</span> name<span class="token operator">:</span> <span class="token string">'tile_result'</span><span class="token punctuation">,</span> schema<span class="token operator">:</span> <span class="token constant">SCHEMA</span><span class="token punctuation">,</span> strict<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    <span class="token comment">// @ts-expect-error `llama.cpp` 的擴充參數，不在 OpenAI SDK 的型別定義中</span>
+    chat_template_kwargs<span class="token operator">:</span> <span class="token punctuation">&#123;</span> enable_thinking<span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span> <span class="token comment">// #5 關閉思考模式</span>
+  <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token keyword">const</span> choice <span class="token operator">=</span> completion<span class="token punctuation">.</span>choices<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>choice<span class="token punctuation">.</span>finish_reason <span class="token operator">===</span> <span class="token string">'length'</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">throw</span> <span class="token keyword">new</span> <span class="token class-name">Error</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>path<span class="token punctuation">.</span><span class="token function">basename</span><span class="token punctuation">(</span>file<span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string"> 的輸出達到 max_tokens 上限，JSON 不完整</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">&#125;</span>
+
+  <span class="token keyword">return</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>choice<span class="token punctuation">.</span>message<span class="token punctuation">.</span>content <span class="token operator">??</span> <span class="token string">''</span><span class="token punctuation">)</span> <span class="token keyword">as</span> TileResult<span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><strong>說明：</strong></p>
+<ul>
+<li>#1 <code>assessment</code> 用 <code>enum</code> 限定四種結果，統計時不必處理「 Tumor present 」「 tumor is present 」之類的寫法差異。 <code>non-diagnostic</code> 讓模型有「無法判斷」的選項，避免它在模糊或充滿雜訊的 tile 上硬給答案。</li>
+<li>#2 Prompt 使用英文： Model card 提到評測主要以英文 prompt 進行。說明染色方式、器官與倍率，能讓模型知道該觀察什麼；換成其他器官時，記得一併修改要判斷的病灶。<strong>每個分類的適用情況都要寫清楚</strong>：最初的 prompt 只說明了 <code>non-diagnostic</code> ，結果 30 張正常 tile 全部被歸為 <code>non-diagnostic</code> ，模型把淋巴結中的脂肪空隙當成了「背景」，雖然它在 <code>findings</code> 裡寫的是「沒有明顯的轉移腫瘤細胞」。補上 <code>no tumor seen</code> 的定義後，同一批 tile 有 29 張改判為 <code>no tumor seen</code> 。</li>
+<li>#3 影像放在文字前面：這是 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card">model card</a> 建議的順序（音訊則放在文字後面）。</li>
+<li>#4 <code>temperature: 0</code> ：官方評測使用 Gemma 4 的預設值（ <code>temperature</code> 1.0 、 <code>top_p</code> 0.95 、 <code>top_k</code> 64 ）。這裡是篩選用途，重視可重現性，所以改成 0 。不過實測同一張 tile 重送時，輸出仍可能略有不同（例如 #5 的情況），不能當成完全確定的結果。要和官方數據比較時，請改回預設值。</li>
+<li>#5 關閉思考模式：思考模式會先輸出一段推理，增加耗時，也可能把 <code>max_tokens</code> 用光。 Unsloth 的說明也建議產生簡短回答或 JSON 時關閉。但光靠這個參數並不夠：它只是讓 chat template 不加上 <code>&lt;|think|&gt;</code> ，實測模型仍會自行開始思考，輸出 2,000 多個字元的英文推理（ <code>llama-server</code> 會把它放在 <code>reasoning_content</code> ），把 512 個 <code>max_tokens</code> 用光，最後的 <code>content</code> 是空字串。49 張中有 6 張因此失敗，而且同一張 tile 重送時不一定會重現。這就是啟動伺服器時要加上 <code>--reasoning-budget 0</code> 的原因。</li>
+<li><code>finish_reason</code> 的檢查不能省略：上述 6 張若沒有檢查，就會在 <code>JSON.parse</code> 時拋出難以理解的錯誤。</li>
+</ul>
+<h3 id="步驟-4：彙整整張切片"><a href="#步驟-4：彙整整張切片" class="headerlink" title="步驟 4：彙整整張切片"></a>步驟 4：彙整整張切片</h3><p>最後在 <code>analyze-tiles.ts</code> 的結尾加上主程式，逐張分析後統計各類結果，並把可疑的 tile 排在最前面：</p>
+<pre class="line-numbers language-typescript" data-language="typescript"><code class="language-typescript"><span class="token keyword">const</span> tileDir <span class="token operator">=</span> process<span class="token punctuation">.</span>argv<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token operator">!</span>tileDir<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">error</span><span class="token punctuation">(</span><span class="token string">'用法：npx tsx analyze-tiles.ts &lt;tile 資料夾>'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  process<span class="token punctuation">.</span><span class="token function">exit</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token keyword">const</span> files <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token keyword">await</span> <span class="token function">readdir</span><span class="token punctuation">(</span>tileDir<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token punctuation">(</span>file<span class="token punctuation">)</span> <span class="token operator">=></span> file<span class="token punctuation">.</span><span class="token function">endsWith</span><span class="token punctuation">(</span><span class="token string">'.png'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">sort</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> results<span class="token operator">:</span> <span class="token builtin">Array</span><span class="token operator">&lt;</span>TileResult <span class="token operator">&amp;</span> <span class="token punctuation">&#123;</span> tile<span class="token operator">:</span> <span class="token builtin">string</span> <span class="token punctuation">&#125;</span><span class="token operator">></span> <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> failed<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> <span class="token punctuation">[</span>index<span class="token punctuation">,</span> file<span class="token punctuation">]</span> <span class="token keyword">of</span> files<span class="token punctuation">.</span><span class="token function">entries</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">try</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">const</span> result <span class="token operator">=</span> <span class="token keyword">await</span> <span class="token function">analyzeTile</span><span class="token punctuation">(</span>path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>tileDir<span class="token punctuation">,</span> file<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    results<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span> tile<span class="token operator">:</span> file<span class="token punctuation">,</span> <span class="token operator">...</span>result <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">log</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">[</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>index <span class="token operator">+</span> <span class="token number">1</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>files<span class="token punctuation">.</span>length<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">] </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>file<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string"> → </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>result<span class="token punctuation">.</span>assessment<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">&#125;</span> <span class="token keyword">catch</span> <span class="token punctuation">(</span>error<span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    failed<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>file<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment">// 單張失敗不中斷整批，最後再列出</span>
+    <span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">warn</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">[</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>index <span class="token operator">+</span> <span class="token number">1</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">/</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>files<span class="token punctuation">.</span>length<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">] </span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span>file<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string"> 失敗：</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span><span class="token punctuation">(</span>error <span class="token keyword">as</span> Error<span class="token punctuation">)</span><span class="token punctuation">.</span>message<span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token comment">// 依可疑程度排序，方便人工從最需要看的 tile 開始複核</span>
+<span class="token keyword">const</span> <span class="token function-variable function">priority</span> <span class="token operator">=</span> <span class="token punctuation">(</span>assessment<span class="token operator">:</span> Assessment<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token constant">ASSESSMENTS</span><span class="token punctuation">.</span><span class="token function">indexOf</span><span class="token punctuation">(</span>assessment<span class="token punctuation">)</span><span class="token punctuation">;</span>
+results<span class="token punctuation">.</span><span class="token function">sort</span><span class="token punctuation">(</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> b<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">priority</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>assessment<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token function">priority</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>assessment<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> counts <span class="token operator">=</span> Object<span class="token punctuation">.</span><span class="token function">fromEntries</span><span class="token punctuation">(</span>
+  <span class="token constant">ASSESSMENTS</span><span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span>assessment<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token punctuation">[</span>assessment<span class="token punctuation">,</span> results<span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token punctuation">(</span>r<span class="token punctuation">)</span> <span class="token operator">=></span> r<span class="token punctuation">.</span>assessment <span class="token operator">===</span> assessment<span class="token punctuation">)</span><span class="token punctuation">.</span>length<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token builtin">console</span><span class="token punctuation">.</span><span class="token function">table</span><span class="token punctuation">(</span>counts<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">await</span> <span class="token function">writeFile</span><span class="token punctuation">(</span>
+  path<span class="token punctuation">.</span><span class="token function">join</span><span class="token punctuation">(</span>tileDir<span class="token punctuation">,</span> <span class="token string">'report.json'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span> counts<span class="token punctuation">,</span> failed<span class="token punctuation">,</span> tiles<span class="token operator">:</span> results <span class="token punctuation">&#125;</span><span class="token punctuation">,</span> <span class="token keyword">null</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  <span class="token string">'utf-8'</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p><strong>說明：</strong></p>
+<ul>
+<li>逐張依序處理：伺服器只開一個槽位，同時送出多張也只會排隊。</li>
+<li>失敗的 tile 記錄在 <code>failed</code> ：處理數千張 tile 時，一張失敗就整批重來太浪費時間。</li>
+<li><strong>彙整用程式計算，不交給模型</strong>：統計與排序是確定性的工作，用程式做才能保證結果正確。若把數千筆結果再交給模型寫成「整張切片的診斷」，模型可能產生沒有根據的結論，而且官方並沒有 WSI 層級的評測可以參考。</li>
+</ul>
+<h3 id="步驟-5：執行"><a href="#步驟-5：執行" class="headerlink" title="步驟 5：執行"></a>步驟 5：執行</h3><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">npx tsx analyze-tiles.ts ./tiles/tumor_091<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>終端機會逐張顯示結果，最後印出各類別的數量：</p>
+<pre class="line-numbers language-text" data-language="text"><code class="language-text">[1/709] tile_x014336_y021504.png → tumor present
+[2/709] tile_x014336_y022528.png → no tumor seen
+…
+[709/709] tile_x060416_y047104.png → no tumor seen
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ tumor present        │ 114    │
+│ suspicious for tumor │ 0      │
+│ no tumor seen        │ 595    │
+│ non-diagnostic       │ 0      │
+└──────────────────────┴────────┘<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>tile 資料夾中會產生 <code>report.json</code> ， <code>tiles</code> 已依可疑程度排序：</p>
+<pre class="line-numbers language-json" data-language="json"><code class="language-json"><span class="token punctuation">&#123;</span>
+  <span class="token property">"counts"</span><span class="token operator">:</span> <span class="token punctuation">&#123;</span>
+    <span class="token property">"tumor present"</span><span class="token operator">:</span> <span class="token number">114</span><span class="token punctuation">,</span>
+    <span class="token property">"suspicious for tumor"</span><span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span>
+    <span class="token property">"no tumor seen"</span><span class="token operator">:</span> <span class="token number">595</span><span class="token punctuation">,</span>
+    <span class="token property">"non-diagnostic"</span><span class="token operator">:</span> <span class="token number">0</span>
+  <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  <span class="token property">"failed"</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+  <span class="token property">"tiles"</span><span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">&#123;</span>
+      <span class="token property">"tile"</span><span class="token operator">:</span> <span class="token string">"tile_x014336_y021504.png"</span><span class="token punctuation">,</span>
+      <span class="token property">"tissue"</span><span class="token operator">:</span> <span class="token string">"lymph node"</span><span class="token punctuation">,</span>
+      <span class="token property">"assessment"</span><span class="token operator">:</span> <span class="token string">"tumor present"</span><span class="token punctuation">,</span>
+      <span class="token property">"findings"</span><span class="token operator">:</span> <span class="token string">"The image shows a high-grade lymphoma with numerous atypical lymphocytes and a high nuclear-to-cytoplasmic ratio. There is a lack of normal lymph node architecture."</span>
+    <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    …
+  <span class="token punctuation">]</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>709 張 tile 約 23 分鐘處理完（平均每張 1.9 秒），沒有任何一張失敗。檔名中的座標可以直接在檢視器中定位，但排在第一筆的這張其實離標註的腫瘤區域很遠，是偽陽性。同一類別內只是依檔名排序，下一節會說明如何改善。</p>
+<h2 id="實測結果"><a href="#實測結果" class="headerlink" title="實測結果"></a>實測結果</h2><h3 id="測試方法"><a href="#測試方法" class="headerlink" title="測試方法"></a>測試方法</h3><p>以 CAMELYON16 的 <code>tumor_091.tif</code> 為例，先用步驟 2 切出 709 張 tile ，再依資料集附帶的病理醫師標註（腫瘤區域的多邊形）挑選測試用的 tile ：</p>
+<ul>
+<li><strong>腫瘤</strong>： tile 完全落在標註的腫瘤區域內，共 19 張，全部使用。</li>
+<li><strong>正常</strong>：與所有腫瘤區域至少相隔 4 張 tile 的距離，從 325 張候選中隨機抽出 30 張。</li>
+<li>落在腫瘤邊界附近的 tile 不列入，因為標註本身不夠精確，無法判斷正確答案。</li>
+</ul>
+<p>判讀結果為 <code>tumor present</code> 或 <code>suspicious for tumor</code> 算陽性，其餘算陰性。程式與 prompt 都和步驟 3 、 4 相同，只改動伺服器設定。</p>
+<h3 id="結果"><a href="#結果" class="headerlink" title="結果"></a>結果</h3><table>
+<thead>
+<tr>
+<th>設定</th>
+<th>每張影像的 token</th>
+<th>平均每張耗時</th>
+<th>VRAM （整張顯示卡）</th>
+<th>腫瘤 tile 判為陽性</th>
+<th>正常 tile 判為陰性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A ：未設定影像 token 數</td>
+<td>約 115</td>
+<td>1.3 秒</td>
+<td>6.0 GB</td>
+<td>19 &#x2F; 19</td>
+<td>27 &#x2F; 30</td>
+</tr>
+<tr>
+<td>B ：本文設定（ 1,120 token 、 BF16 mmproj ）</td>
+<td>1,120</td>
+<td>2.0 秒</td>
+<td>6.9 GB</td>
+<td>19 &#x2F; 19</td>
+<td>29 &#x2F; 30</td>
+</tr>
+<tr>
+<td>C ：同 B ，改用 Q8_0 mmproj</td>
+<td>1,120</td>
+<td>1.9 秒</td>
+<td>6.5 GB</td>
+<td>19 &#x2F; 19</td>
+<td>29 &#x2F; 30</td>
+</tr>
+<tr>
+<td>D ：同 B ，開啟思考模式</td>
+<td>1,120</td>
+<td>12.3 秒</td>
+<td>6.9 GB</td>
+<td>19 &#x2F; 19</td>
+<td>21 &#x2F; 27 （另有 3 張失敗）</td>
+</tr>
+</tbody></table>
+<p>A 至 C 都使用 <code>--reasoning-budget 0</code> ； D 則移除這個參數，並在請求中改為 <code>enable_thinking: true</code> 、 <code>max_tokens: 4096</code> 。 VRAM 包含 Windows 桌面本身約 1.5 GB 的用量。伺服器啟動後的第一個請求需要約 13 秒初始化，之後就是表中的速度。</p>
+<p>從表中可以看出：</p>
+<ul>
+<li><strong>影像 token 數影響偽陽性</strong>：腫瘤 tile 在各設定下都被找出來，差別在正常 tile 。從約 115 個 token 提高到 1,120 個 token 後，偽陽性從 3 張降到 1 張，代價是每張多花約 0.7 秒。</li>
+<li><strong>mmproj 用 Q8_0 即可</strong>：在這批 tile 上， Q8_0 與 BF16 的判讀完全相同， VRAM 少約 0.4 GB 。</li>
+<li><strong>開啟思考模式反而更差</strong>：每張耗時變為 6 倍，偽陽性增加到 6 張，另有 3 張的推理寫了超過 4,096 個 token 仍未結束。對這種單張影像的分類，思考模式沒有幫助。</li>
+</ul>
+<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/3_tumor_tile.jpg" class="" title="腫瘤 tile：模型判為 tumor present">
+
+<p>上圖是一張腫瘤 tile （影像來源： <a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/Data/">CAMELYON16</a> 的 <code>tumor_091.tif</code> ，第 0 層座標 x&#x3D;34816 、 y&#x3D;29696 ， CC0 授權）。設定 B 的判讀為：</p>
+<pre class="line-numbers language-json" data-language="json"><code class="language-json"><span class="token punctuation">&#123;</span>
+  <span class="token property">"tissue"</span><span class="token operator">:</span> <span class="token string">"lymph node"</span><span class="token punctuation">,</span>
+  <span class="token property">"assessment"</span><span class="token operator">:</span> <span class="token string">"tumor present"</span><span class="token punctuation">,</span>
+  <span class="token property">"findings"</span><span class="token operator">:</span> <span class="token string">"The image shows a high-grade tumor with numerous atypical cells infiltrating the lymph node architecture. There is a prominent area of tumor cells with high nuclear density and irregular nuclear contours."</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>影像 token 數的影響在自由問答時更明顯。用同一張 tile 直接問「是否有轉移腫瘤」，設定 A 的回答是「無法確定，細胞排列相對一致，可能符合正常淋巴結的結構」；設定 B 則指出「細胞核增大、核仁明顯，結構紊亂，判斷有轉移腫瘤」。</p>
+<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/4_false_positive_tile.jpg" class="" title="偽陽性 tile：模型判為淋巴瘤">
+
+<p>設定 B 與 C 唯一的偽陽性是上面這張 tile （影像來源： <a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/Data/">CAMELYON16</a> 的 <code>tumor_091.tif</code> ，第 0 層座標 x&#x3D;26624 、 y&#x3D;19456 ， CC0 授權）。依標註，它離腫瘤區域很遠，但畫面右側有一片細胞較大、染色較淡的區域，模型判讀為「高惡性度淋巴瘤」。這類外觀與腫瘤相似的正常結構，正是需要病理醫師複核的原因。</p>
+<h3 id="整張切片"><a href="#整張切片" class="headerlink" title="整張切片"></a>整張切片</h3><p>上面的 49 張 tile 都是最容易判斷的情況。實際對整張切片的 709 張 tile 執行步驟 5 （設定 B ），再依標註中腫瘤區域占 tile 的比例分組：</p>
+<table>
+<thead>
+<tr>
+<th>依標註，tile 中的腫瘤比例</th>
+<th>tile 數</th>
+<th>判為 <code>tumor present</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全部或大部分是腫瘤</td>
+<td>42</td>
+<td>42</td>
+</tr>
+<tr>
+<td>少部分是腫瘤</td>
+<td>44</td>
+<td>15</td>
+</tr>
+<tr>
+<td>沒有腫瘤</td>
+<td>623</td>
+<td>57</td>
+</tr>
+</tbody></table>
+<p>腫瘤占大部分的 tile 全部被找出來，但 114 張陽性中只有一半真的含有腫瘤，偽陽性比例遠高於前面的抽樣測試。只含少量腫瘤細胞的 tile 也大多被漏掉，這正是微小轉移（直徑約 0.2 到 2 公釐的轉移病灶）最難判讀的情況。</p>
+<p>由於 <code>report.json</code> 的排序只看類別，同一類別內依檔名排列，前 20 張陽性 tile 中竟然沒有一張含有腫瘤。改善的線索是<strong>腫瘤會連成一片</strong>：真正含腫瘤的 57 張陽性 tile ，周圍 8 格中都至少還有 2 張陽性；偽陽性則有 31 張是孤立的（相鄰的陽性不超過 1 張）。因此可以在步驟 4 的排序加上相鄰的陽性 tile 數，取代原本的 <code>results.sort(...)</code> ：</p>
+<pre class="line-numbers language-typescript" data-language="typescript"><code class="language-typescript"><span class="token comment">// 計算每張陽性 tile 周圍 8 格中，有幾張也被判為陽性</span>
+<span class="token keyword">const</span> <span class="token constant">STEP</span> <span class="token operator">=</span> <span class="token number">1024</span><span class="token punctuation">;</span> <span class="token comment">// 相鄰 tile 在第 0 層的座標間距（512 × 縮小倍數 2）</span>
+<span class="token keyword">const</span> positives <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Set</span><span class="token punctuation">(</span>results<span class="token punctuation">.</span><span class="token function">filter</span><span class="token punctuation">(</span><span class="token punctuation">(</span>r<span class="token punctuation">)</span> <span class="token operator">=></span> r<span class="token punctuation">.</span>assessment <span class="token operator">===</span> <span class="token string">'tumor present'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span><span class="token punctuation">(</span>r<span class="token punctuation">)</span> <span class="token operator">=></span> r<span class="token punctuation">.</span>tile<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token function-variable function">pad</span> <span class="token operator">=</span> <span class="token punctuation">(</span>n<span class="token operator">:</span> <span class="token builtin">number</span><span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">String</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">padStart</span><span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token string">'0'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">function</span> <span class="token function">positiveNeighbors</span><span class="token punctuation">(</span>tile<span class="token operator">:</span> <span class="token builtin">string</span><span class="token punctuation">)</span><span class="token operator">:</span> <span class="token builtin">number</span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">const</span> <span class="token punctuation">[</span><span class="token punctuation">,</span> x<span class="token punctuation">,</span> y<span class="token punctuation">]</span> <span class="token operator">=</span> tile<span class="token punctuation">.</span><span class="token function">match</span><span class="token punctuation">(</span><span class="token regex"><span class="token regex-delimiter">/</span><span class="token regex-source language-regex">x(\d+)_y(\d+)</span><span class="token regex-delimiter">/</span></span><span class="token punctuation">)</span><span class="token operator">!</span><span class="token punctuation">.</span><span class="token function">map</span><span class="token punctuation">(</span>Number<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token keyword">let</span> count <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+  <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> dx <span class="token keyword">of</span> <span class="token punctuation">[</span><span class="token operator">-</span><span class="token constant">STEP</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token constant">STEP</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> dy <span class="token keyword">of</span> <span class="token punctuation">[</span><span class="token operator">-</span><span class="token constant">STEP</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token constant">STEP</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+      <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>dx <span class="token operator">||</span> dy<span class="token punctuation">)</span> <span class="token operator">&amp;&amp;</span> positives<span class="token punctuation">.</span><span class="token function">has</span><span class="token punctuation">(</span><span class="token template-string"><span class="token template-punctuation string">`</span><span class="token string">tile_x</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span><span class="token function">pad</span><span class="token punctuation">(</span>x <span class="token operator">+</span> dx<span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">_y</span><span class="token interpolation"><span class="token interpolation-punctuation punctuation">$&#123;</span><span class="token function">pad</span><span class="token punctuation">(</span>y <span class="token operator">+</span> dy<span class="token punctuation">)</span><span class="token interpolation-punctuation punctuation">&#125;</span></span><span class="token string">.png</span><span class="token template-punctuation string">`</span></span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        count<span class="token operator">++</span><span class="token punctuation">;</span>
+      <span class="token punctuation">&#125;</span>
+    <span class="token punctuation">&#125;</span>
+  <span class="token punctuation">&#125;</span>
+  <span class="token keyword">return</span> count<span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span>
+
+<span class="token comment">// 先依類別，同類別再依相鄰的陽性 tile 數由多到少排序</span>
+results<span class="token punctuation">.</span><span class="token function">sort</span><span class="token punctuation">(</span>
+  <span class="token punctuation">(</span>a<span class="token punctuation">,</span> b<span class="token punctuation">)</span> <span class="token operator">=></span> <span class="token function">priority</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>assessment<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token function">priority</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>assessment<span class="token punctuation">)</span> <span class="token operator">||</span> <span class="token function">positiveNeighbors</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>tile<span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token function">positiveNeighbors</span><span class="token punctuation">(</span>a<span class="token punctuation">.</span>tile<span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>用同一份結果重新排序後，前 40 張陽性 tile 全部含有腫瘤，57 張含腫瘤的 tile 都排在前 83 名；原本的排序下，前 40 張只有 13 張含腫瘤。</p>
+<p><strong>說明：</strong></p>
+<ul>
+<li><code>STEP</code> 是步驟 2 中相鄰 tile 的座標間距，等於 <code>512 × 目標縮小倍數</code> ；本例的 MPP 為 0.25 ，目標縮小倍數為 2 。</li>
+<li>這只改變複核的順序，不刪除任何結果。微小轉移可能只占一張 tile ，若直接丟掉孤立的陽性 tile ，就會漏掉這些病灶。</li>
+<li>以上數據只來自一張切片，相鄰性的效果在其他切片上需要再驗證。</li>
+</ul>
+<h3 id="如何解讀這些數字"><a href="#如何解讀這些數字" class="headerlink" title="如何解讀這些數字"></a>如何解讀這些數字</h3><ul>
+<li><strong>這不是準確度評估</strong>：所有數據都只來自一張切片，抽樣的 49 張 tile 也只挑了最容易判斷的情況。 CAMELYON16 還在 MedGemma 2 的訓練資料中，結果會比實際情況樂觀。</li>
+<li><strong>設定的影響很大</strong>：影像 token 數、分類定義與思考模式，任何一項沒設好，都會讓結果明顯變差或直接失敗。</li>
+<li><strong>速度</strong>：設定 B 每張約 2 秒，處理一整張切片的 709 張 tile 約需 23 分鐘。</li>
+</ul>
+<h2 id="常見陷阱"><a href="#常見陷阱" class="headerlink" title="常見陷阱"></a>常見陷阱</h2><ul>
+<li><strong>關閉思考模式後仍可能思考</strong>：只送 <code>enable_thinking: false</code> 時，模型仍會不定期自行輸出推理，用光 <code>max_tokens</code> 。啟動伺服器時要加上 <code>--reasoning-budget 0</code> ，並保留 <code>finish_reason</code> 的檢查。</li>
+<li><strong>請求帶有工具時，推理會混進回答</strong>：只要請求中有 <code>tools</code> ，即使關閉思考模式，模型仍會把推理寫進 <code>content</code> 。 <code>llama-server</code> 的網頁介面預設就會附上內建工具，測試影像判讀前記得取消勾選。</li>
+<li><strong><code>--image-max-tokens</code> 只是上限</strong>：小於預算的 tile 不會自動放大，要同時設定 <code>--image-min-tokens</code> 才能讓每張影像都使用 1,120 個 token ，並記得把 <code>-ub</code> 調到不小於這個數字。</li>
+<li><strong>分類定義要完整</strong>： <code>enum</code> 裡的每個選項都要說明何時使用，否則模型會把不確定的情況全部歸到某一類（見步驟 3 的說明 #2 ）。</li>
+<li><strong>用訓練資料評估會高估準確度</strong>： CAMELYON16 與 CAMELYON17 都在 MedGemma 2 的訓練資料中。要評估模型是否適合自己的用途，請用院內或模型沒看過的資料，並由病理醫師提供標準答案。</li>
+<li><strong>倍率與 tile 大小會影響判讀</strong>：同一個區域在 5 倍與 40 倍下看到的特徵完全不同。 Prompt 寫明的倍率要和實際切出的倍率一致，不同掃描器的 MPP 也可能不同，執行 <code>tile-wsi.ts</code> 前記得先確認。</li>
+<li><strong>一次只送一張影像</strong>： Model card 建議多張切面或 WSI 推論時，每張影像使用 70 或 140 token 的預算，但 <code>--image-min-tokens</code> 與 <code>--image-max-tokens</code> 是整個伺服器共用的設定，無法依請求調整。 Unsloth 的說明也建議每個請求只放一張影像，結果較穩定。</li>
+<li><strong>染色差異</strong>：不同醫院、不同批次的 H&amp;E 染色深淺差異很大，背景過濾的門檻與模型的判讀都可能受影響。</li>
+<li><strong>處理時間</strong>：每張約 2 秒，一張切片的數百到數千張 tile 需要數十分鐘以上。可以先縮小範圍，例如只處理病理醫師圈選的區域，或加大 tile 間距做抽樣。</li>
+<li><strong>去識別化</strong>：本機推論可以避免影像離開電腦，但 WSI 的檔案中繼資料、玻片標籤影像與檔名都可能含有病人資訊。分享 tile 或報告之前，確認這些資訊都已移除。</li>
+<li><strong>只有 MedGemma 1.5 比較好的情境</strong>：若用途只有病理影像問答， MedGemma 1.5 4B 在 PathMCQA 上的分數較高，社群也有 GGUF 版本。換模型時 TypeScript 程式不用修改，只要換掉 <code>-m</code> 與 <code>--mmproj</code> ，並依模型調整伺服器參數，值得用自己的資料比較兩者。</li>
+</ul>
+<h2 id="延伸應用"><a href="#延伸應用" class="headerlink" title="延伸應用"></a>延伸應用</h2><h3 id="病理報告結構化"><a href="#病理報告結構化" class="headerlink" title="病理報告結構化"></a>病理報告結構化</h3><p>文字與文件理解是 MedGemma 2 進步最多的部分。例如把病理報告轉成癌症登記需要的欄位，只要換掉 prompt 與 schema ，不需要影像。以乳癌手術的病理報告為例，癌症登記常用的欄位包括：</p>
+<ul>
+<li><strong>組織學類型</strong>（ histologic type ）：腫瘤的種類，例如浸潤性乳管癌。</li>
+<li><strong>分級</strong>（ grade ）：腫瘤細胞和正常細胞的差異程度，差異越大，惡性程度越高。</li>
+<li><strong>切緣</strong>（ margin ）：手術切下的組織邊緣是否還有腫瘤細胞。陽性代表腫瘤可能沒有切乾淨。</li>
+<li><strong>淋巴結</strong>：檢查了幾顆淋巴結，其中幾顆有轉移。</li>
+<li><strong>pT 與 pN</strong> ：依 AJCC （美國癌症聯合委員會）的 TNM 分期系統判定的病理分期。 T 描述原發腫瘤的大小與侵犯範圍，例如乳癌的 pT2 代表腫瘤大於 2 公分、不超過 5 公分； N 描述區域淋巴結的轉移情況，例如 pN1a 代表 1 到 3 顆腋下淋巴結有轉移。字首的 p （ pathologic ）表示由手術切除組織的病理檢查判定。</li>
+</ul>
+<p>以下程式接在 <code>analyze-tiles.ts</code> 的 <code>client</code> 之後， <code>reportText</code> 是病理報告的文字：</p>
+<pre class="line-numbers language-typescript" data-language="typescript"><code class="language-typescript"><span class="token keyword">const</span> <span class="token constant">REPORT_SCHEMA</span> <span class="token operator">=</span> <span class="token punctuation">&#123;</span>
+  type<span class="token operator">:</span> <span class="token string">'object'</span><span class="token punctuation">,</span>
+  properties<span class="token operator">:</span> <span class="token punctuation">&#123;</span>
+    organ<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'string'</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    histologic_type<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'string'</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    grade<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'string'</span><span class="token punctuation">,</span> <span class="token string">'null'</span><span class="token punctuation">]</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    margin_status<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'string'</span><span class="token punctuation">,</span> <span class="token keyword">enum</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'negative'</span><span class="token punctuation">,</span> <span class="token string">'positive'</span><span class="token punctuation">,</span> <span class="token string">'not reported'</span><span class="token punctuation">]</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    lymph_nodes_positive<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'integer'</span><span class="token punctuation">,</span> <span class="token string">'null'</span><span class="token punctuation">]</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    lymph_nodes_examined<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'integer'</span><span class="token punctuation">,</span> <span class="token string">'null'</span><span class="token punctuation">]</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    pT<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'string'</span><span class="token punctuation">,</span> <span class="token string">'null'</span><span class="token punctuation">]</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    pN<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'string'</span><span class="token punctuation">,</span> <span class="token string">'null'</span><span class="token punctuation">]</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  required<span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">'organ'</span><span class="token punctuation">,</span> <span class="token string">'histologic_type'</span><span class="token punctuation">,</span> <span class="token string">'grade'</span><span class="token punctuation">,</span> <span class="token string">'margin_status'</span><span class="token punctuation">,</span> <span class="token string">'lymph_nodes_positive'</span><span class="token punctuation">,</span> <span class="token string">'lymph_nodes_examined'</span><span class="token punctuation">,</span> <span class="token string">'pT'</span><span class="token punctuation">,</span> <span class="token string">'pN'</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+  additionalProperties<span class="token operator">:</span> <span class="token boolean">false</span><span class="token punctuation">,</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> completion <span class="token operator">=</span> <span class="token keyword">await</span> client<span class="token punctuation">.</span>chat<span class="token punctuation">.</span>completions<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span>
+  model<span class="token operator">:</span> <span class="token string">'medgemma-2-E4B-it'</span><span class="token punctuation">,</span>
+  messages<span class="token operator">:</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">&#123;</span>
+      role<span class="token operator">:</span> <span class="token string">'system'</span><span class="token punctuation">,</span>
+      content<span class="token operator">:</span>
+        <span class="token string">'You extract structured data from pathology reports. Only use information stated in the report. Use null when a field is not reported. '</span> <span class="token operator">+</span>
+        <span class="token string">'pT and pN are AJCC categories such as pT2 or pN1a: copy them only if the report states them, and never derive them from tumor size or lymph node counts.'</span><span class="token punctuation">,</span>
+    <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    <span class="token punctuation">&#123;</span> role<span class="token operator">:</span> <span class="token string">'user'</span><span class="token punctuation">,</span> content<span class="token operator">:</span> reportText <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  <span class="token punctuation">]</span><span class="token punctuation">,</span>
+  temperature<span class="token operator">:</span> <span class="token number">0</span><span class="token punctuation">,</span>
+  response_format<span class="token operator">:</span> <span class="token punctuation">&#123;</span>
+    type<span class="token operator">:</span> <span class="token string">'json_schema'</span><span class="token punctuation">,</span>
+    json_schema<span class="token operator">:</span> <span class="token punctuation">&#123;</span> name<span class="token operator">:</span> <span class="token string">'pathology_report'</span><span class="token punctuation">,</span> schema<span class="token operator">:</span> <span class="token constant">REPORT_SCHEMA</span><span class="token punctuation">,</span> strict<span class="token operator">:</span> <span class="token boolean">true</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+  <span class="token comment">// @ts-expect-error `llama.cpp` 的擴充參數</span>
+  chat_template_kwargs<span class="token operator">:</span> <span class="token punctuation">&#123;</span> enable_thinking<span class="token operator">:</span> <span class="token boolean">false</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> result <span class="token operator">=</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">parse</span><span class="token punctuation">(</span>completion<span class="token punctuation">.</span>choices<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>message<span class="token punctuation">.</span>content <span class="token operator">??</span> <span class="token string">''</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">// 擷取的文字必須逐字出現在報告中，否則視為未記載</span>
+<span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">const</span> key <span class="token keyword">of</span> <span class="token punctuation">[</span><span class="token string">'histologic_type'</span><span class="token punctuation">,</span> <span class="token string">'grade'</span><span class="token punctuation">,</span> <span class="token string">'pT'</span><span class="token punctuation">,</span> <span class="token string">'pN'</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">const</span> value <span class="token operator">=</span> result<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token keyword">typeof</span> value <span class="token operator">===</span> <span class="token string">'string'</span> <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>reportText<span class="token punctuation">.</span><span class="token function">toLowerCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">includes</span><span class="token punctuation">(</span>value<span class="token punctuation">.</span><span class="token function">toLowerCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    result<span class="token punctuation">[</span>key<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token keyword">null</span><span class="token punctuation">;</span>
+  <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>以一份虛構的乳癌手術病理報告測試（腫瘤 2.4 公分、 14 顆淋巴結中 2 顆有轉移），報告中寫明「 pT2 pN1a 」時，所有欄位都擷取正確，約 100 個 token 。真正的問題出在<strong>報告沒有寫期別</strong>的時候：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>報告未寫期別時的 <code>pT</code> 與 <code>pN</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>System prompt 只寫「只使用報告中的資訊，未記載則填 null 」</td>
+<td><code>&quot;2.4 cm&quot;</code> 與 <code>&quot;2/14&quot;</code> ：把腫瘤大小與淋巴結數填進期別欄位</td>
+</tr>
+<tr>
+<td>加上 pT 、 pN 的格式說明（上面的 system prompt ）</td>
+<td>字串 <code>&quot;null&quot;</code> ，而不是 JSON 的 <code>null</code></td>
+</tr>
+<tr>
+<td>再用 JSON Schema 的 <code>pattern</code> 限定必須以 <code>pT</code> 、 <code>pN</code> 開頭</td>
+<td><code>&quot;pT2&quot;</code> 與 <code>&quot;pN1a&quot;</code> ：自行依大小與淋巴結數推算出期別</td>
+</tr>
+<tr>
+<td>上面的 system prompt ＋程式檢查（本文做法）</td>
+<td><code>null</code> ，連續測試 3 次結果相同</td>
+</tr>
+</tbody></table>
+<p>用 <code>pattern</code> 限制格式反而最糟：模型被迫輸出看起來合理的期別，結果就是報告中不存在的資料。「報告裡有沒有寫」是可以用程式確定的事，不必交給模型判斷，所以最後用 <code>includes</code> 檢查擷取的文字是否逐字出現在報告中。</p>
+<h3 id="搭配工具呼叫"><a href="#搭配工具呼叫" class="headerlink" title="搭配工具呼叫"></a>搭配工具呼叫</h3><p>MedGemma 2 的原生工具呼叫可以把影像分析與病歷查詢串在一起，例如先查詢病人過去的病理報告，再分析新的切片並比較差異。工具呼叫需要開啟思考模式：前面的網頁介面測試已經看到，請求中帶有工具時，模型每次都會先推理，關閉思考模式只會讓推理混進回答。模型產生的查詢與程式也必須在隔離環境中執行，詳細做法可以參考 <a href="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/" title="在地端執行 Gemma 4：用 LM Studio 與 TypeScript 打造離線 AI 工作流">在地端執行 Gemma 4：用 LM Studio 與 TypeScript 打造離線 AI 工作流</a> 中的代理程式範例，以及 Google 的 <a target="_blank" rel="noopener" href="https://github.com/Google-Health/medgemma/tree/main/cookbook">MedGemma cookbook</a>。</p>
+<h2 id="總結"><a href="#總結" class="headerlink" title="總結"></a>總結</h2><p>MedGemma 2 把 Gemma 4 帶進醫療領域，最大的進步在文字推理、工具呼叫與病歷理解。它的病理影像能力比 Gemma 4 高出許多，但仍不如上一代的 MedGemma 1.5 ，官方也沒有提供整張切片層級的評測，因此適合的定位是研究篩選與開發輔助，而不是自動診斷。</p>
+<p>技術上，透過 <code>llama-server</code> 載入 ggml-org 的 GGUF ， 8 GB VRAM 的顯示卡就能在本機分析病理影像，每張 tile 約 2 秒，影像不必離開醫院的網路。實測中影響最大的是幾個不起眼的設定：用 <code>--image-min-tokens</code> 讓每張影像都使用 1,120 個 token 、用 <code>--reasoning-budget 0</code> 擋住模型自行開始的思考，以及在 prompt 中定義清楚每個分類。整張切片的實測中，陽性 tile 只有一半真的含有腫瘤，但依相鄰的陽性 tile 數排序後，前 40 張全部是腫瘤，複核效率大幅提高。另外記得切 tile 時確認倍率、用 JSON Schema 固定輸出格式，並把彙整交給程式而不是模型。最重要的是，在用於任何實際用途之前，先用自己的資料與病理醫師的判讀驗證準確度。</p>
+<p>延伸閱讀：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">Introducing MedGemma 2</a>：Google Research 的發布文章與工具呼叫評測</li>
+<li><a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card">MedGemma 2 model card</a>：完整的訓練資料、評測數據與使用限制</li>
+<li><a target="_blank" rel="noopener" href="https://unsloth.ai/docs/models/medgemma-2">Unsloth MedGemma 2 文件</a>：<code>llama.cpp</code> 指令、量化版本比較與微調方式</li>
+<li><a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/Data/">CAMELYON16</a>：本文的測試切片與病理醫師標註，資料集論文為 Ehteshami Bejnordi B, et al. <a target="_blank" rel="noopener" href="https://doi.org/10.1001/jama.2017.14585">Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer</a>. JAMA. 2017;318(22):2199–2210.</li>
+<li><a target="_blank" rel="noopener" href="https://sharp.pixelplumbing.com/api-constructor">sharp</a>：<code>page</code> 、 <code>extract</code> 等本文用到的 API 說明</li>
+<li>在 Windows 上建立 Linux 開發環境來編譯 <code>llama.cpp</code> ，可參考 <a href="/2026/08/29/Building-a-Linux-Dev-Environment-with-WSL/" title="在 Windows 用 WSL 打造 Linux 開發環境">Building a Linux Dev Environment with WSL</a></li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/TypeScript/" rel="tag"># TypeScript</a>
+              <a href="/tags/Gemma/" rel="tag"># Gemma</a>
+              <a href="/tags/llama-cpp/" rel="tag"># llama.cpp</a>
+              <a href="/tags/MedGemma/" rel="tag"># MedGemma</a>
+              <a href="/tags/%E6%95%B8%E4%BD%8D%E7%97%85%E7%90%86/" rel="tag"># 數位病理</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/11/05/%E7%94%A8-llama-cpp-%E8%88%87-TypeScript-%E5%AF%A6%E4%BD%9C-Gemma-4-%E8%AA%9E%E9%9F%B3%E8%BD%89%E6%96%87%E5%AD%97/" rel="prev" title="用 llama.cpp 與 TypeScript 實作 Gemma 4 語音轉文字">
+                  <i class="fa fa-angle-left"></i> 用 llama.cpp 與 TypeScript 實作 Gemma 4 語音轉文字
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Kun-Neng Hung</span>
+  </div>
+  <div class="powered-by">Powered by <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a>
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="back-to-top" role="button" aria-label="Back to top">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/next-boot.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
+<script src="/js/third-party/search/local-search.js"></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.min.js","integrity":"sha256-TtLOdUA8mstPoO6sGvHIGx2ceXrrX4KgIItO06XOn8A="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+
+
+
+  
+
+
+
+
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"github-dark"}</script>
+<script src="/js/third-party/comments/utterances.js"></script>
+
+</body>
+</html>
