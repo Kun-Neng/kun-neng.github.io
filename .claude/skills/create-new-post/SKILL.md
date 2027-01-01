@@ -1,6 +1,6 @@
 ---
 name: create-new-post
-description: Create a new post in the repository using Hexo scaffolding.
+description: 使用 Hexo 指令建立新文章或草稿檔案，並產生標準 Front Matter。當使用者要求撰寫或建立一篇新文章時使用。
 ---
 
 # 建立新文章
@@ -38,4 +38,4 @@ hexo new draft "[文章標題]"
 ## 後續步驟
 1. 編輯新建的 `.md` 檔案，撰寫內容並補上 `tags` / `categories`。
 2. 執行 `hexo server` 本地預覽，確認排版與 Front Matter 解析正確。
-3. 需要完整發佈流程（含 SEO、Git 提交、部署）時，參考 [BlogPublishWorkflow](../BlogPublishWorkflow.md)。
+3. 需要完整發佈流程（含建置預覽、Git 提交、部署）時，參考 [publish-post](../publish-post/SKILL.md)。

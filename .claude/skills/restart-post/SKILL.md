@@ -1,6 +1,6 @@
 ---
 name: restart-post
-description: 重新啟用一篇擱置已久的文章草稿，以目前日期時間重新命名檔案、資源資料夾並更新 Front Matter 的 date。
+description: 重新啟用一篇擱置已久的文章草稿，以目前日期時間重新命名檔案、資源資料夾並更新 Front Matter 的 date。當使用者要重新撰寫或重新發佈舊日期的文章時使用。
 ---
 
 # 重新啟用擱置文章
