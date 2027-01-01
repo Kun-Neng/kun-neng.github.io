@@ -412,10 +412,10 @@ brew <span class="token function">install</span> llama.cpp ffmpeg<span aria-hidd
 <li>執行檔突然消失：部分防毒軟體會把 <code>llama-server.exe</code> 誤判而隔離，請到防毒軟體的隔離區自行還原，或把它加入例外清單。</li>
 </ul>
 <h2 id="實作轉錄工具"><a href="#實作轉錄工具" class="headerlink" title="實作轉錄工具"></a>實作轉錄工具</h2><p>整體流程如下，步驟 2 至 4 依序實作這三個環節：</p>
-<pre class="mermaid">flowchart TB
-  A["錄音檔<br/>WAV、MP3、M4A…"] -- "步驟 2：ffmpeg<br/>16 kHz 單聲道、每段 28 秒" --> B["chunk_000.wav<br/>chunk_001.wav<br/>…"]
-  B -- "步驟 3：逐段送給 llama-server" --> C["每段的轉錄文字"]
-  C -- "步驟 4：加上時間標記並合併" --> D["meeting.txt"]</pre>
+<pre><code class="mermaid">flowchart TB
+  A[&quot;錄音檔&lt;br&#x2F;&gt;WAV、MP3、M4A…&quot;] -- &quot;步驟 2：ffmpeg&lt;br&#x2F;&gt;16 kHz 單聲道、每段 28 秒&quot; --&gt; B[&quot;chunk_000.wav&lt;br&#x2F;&gt;chunk_001.wav&lt;br&#x2F;&gt;…&quot;]
+  B -- &quot;步驟 3：逐段送給 llama-server&quot; --&gt; C[&quot;每段的轉錄文字&quot;]
+  C -- &quot;步驟 4：加上時間標記並合併&quot; --&gt; D[&quot;meeting.txt&quot;]</code></pre>
 
 <h3 id="步驟-1：建立專案"><a href="#步驟-1：建立專案" class="headerlink" title="步驟 1：建立專案"></a>步驟 1：建立專案</h3><pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> gemma-llamacpp-transcribe
 <span class="token builtin class-name">cd</span> gemma-llamacpp-transcribe

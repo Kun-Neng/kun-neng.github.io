@@ -371,22 +371,22 @@
 <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>html</span><span class="token punctuation">></span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>總結上述步驟， Angular 運作流程可以下圖表示：</p>
-<pre class="mermaid">---
+<pre><code class="mermaid">---
 title: 
 ---
 flowchart LR
   subgraph angular[Angular]
-    a("angular.json") --> m("src/main.ts") -- bootstrap --> c("src/app/app.component") -- build --> buildTool
+    a(&quot;angular.json&quot;) --&gt; m(&quot;src&#x2F;main.ts&quot;) -- bootstrap --&gt; c(&quot;src&#x2F;app&#x2F;app.component&quot;) -- build --&gt; buildTool
     subgraph buildTool[Javascript build tool]
-      compiler["TypeScript compiler"] --> vite["Vite"]
+      compiler[&quot;TypeScript compiler&quot;] --&gt; vite[&quot;Vite&quot;]
     end
   end
 
-  buildTool -- package --> browser
+  buildTool -- package --&gt; browser
 
   subgraph browser[Browser]
-    index("index.html")
-  end</pre>
+    index(&quot;index.html&quot;)
+  end</code></pre>
 
 <hr>
 <p>回到元件的運作，目前已知能使用範本插值將 <code>app.component.ts</code> 內的資料呈現在 <code>app.component.html</code> 。在 Angular 17 版後可以使用較新的寫法，由 <code>@angular/core</code> 引入 <code>signal()</code> 函式，在 Angular 設定<strong>變更偵測（ change detection ）</strong>為 <code>OnPush</code> 時，讓 Angular 將 signal 視為元件的相依變數，若其值有變化，會自動被標註（mark）進行渲染更新。</p>

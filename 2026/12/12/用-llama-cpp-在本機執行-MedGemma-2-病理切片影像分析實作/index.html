@@ -463,10 +463,10 @@
 
 <p>截圖中上傳的是 CAMELYON16 的一張腫瘤 tile （出處見「實測結果」）。使用者訊息下方的「 1,199 tokens 」是整個 prompt 的長度，其中 1,120 個是影像，代表 <code>--image-min-tokens</code> 已經生效。網頁介面沒有指定 <code>temperature</code> ，會使用預設的取樣參數，同一張影像重問可能得到不同的答案：實測同一張腫瘤 tile ，有一次的回答是「無法確定是否有轉移腫瘤」。</p>
 <h2 id="實作：分析病理切片"><a href="#實作：分析病理切片" class="headerlink" title="實作：分析病理切片"></a>實作：分析病理切片</h2><p>WSI 的解析度通常在數萬乘數萬像素以上，不可能整張送進模型。標準做法是先切成小塊（ tile ），每塊單獨分析，最後再彙整。整體流程如下：</p>
-<pre class="mermaid">flowchart TB
-  A["全玻片影像<br/>金字塔 TIFF（.tif、.svs）"] -- "步驟 2：sharp<br/>約 20 倍、512×512、過濾背景" --> B["tile_x000000_y000000.png<br/>tile_x001024_y000000.png<br/>…"]
-  B -- "步驟 3：逐張送給 llama-server<br/>回傳 JSON" --> C["每張 tile 的判讀結果"]
-  C -- "步驟 4：統計並依可疑程度排序" --> D["report.json"]</pre>
+<pre><code class="mermaid">flowchart TB
+  A[&quot;全玻片影像&lt;br&#x2F;&gt;金字塔 TIFF（.tif、.svs）&quot;] -- &quot;步驟 2：sharp&lt;br&#x2F;&gt;約 20 倍、512×512、過濾背景&quot; --&gt; B[&quot;tile_x000000_y000000.png&lt;br&#x2F;&gt;tile_x001024_y000000.png&lt;br&#x2F;&gt;…&quot;]
+  B -- &quot;步驟 3：逐張送給 llama-server&lt;br&#x2F;&gt;回傳 JSON&quot; --&gt; C[&quot;每張 tile 的判讀結果&quot;]
+  C -- &quot;步驟 4：統計並依可疑程度排序&quot; --&gt; D[&quot;report.json&quot;]</code></pre>
 
 <blockquote>
 <p><strong>測試資料：</strong> <a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/Data/">CAMELYON16</a> 提供含病理醫師標註的淋巴結 WSI ，以 CC0 授權公開，很適合練習。但它出現在 MedGemma 2 的訓練資料中，用來評估準確度會高估模型的表現，評估時請改用模型沒看過的資料。</p>

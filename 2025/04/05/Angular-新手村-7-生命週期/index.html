@@ -278,25 +278,25 @@
     
     <div class="post-body" itemprop="articleBody"><p>我們能看到 Angular 應用程式的運作畫面，都是由元件組成並呈現，而稍微複雜的系統，勢必會有元件或資訊上的顯示、隱藏、變更等操作。這些都與<strong>生命週期（ life cycle ）</strong>牽扯不了關係。要打造一個穩定可靠的應用程式，不得不從最基礎的元件來了解其生命週期。</p>
 <p>Angular 的生命週期流程大致如下圖所示。每一個方框都代表 Angular 的運行狀態，會呼叫對應的內建函式，稱為<strong>鉤子（ hook ）</strong>。例如，某個元件首次被觸發顯示時，會依粗箭頭呼叫 <code>ngOnChanges</code> -&gt; <code>ngOnInit</code> -&gt; <code>ngDoCheck</code> -&gt; … 等鉤子。即使在程式中不見得會直接使用到，但 Angular 背後的生命週期仍按照這些鉤子運作。</p>
-<pre class="mermaid">flowchart TD
-  Start(("開始")) ==> ngOnChanges("ngOnChanges")
-  ngOnChanges("ngOnChanges"):::change ==> ngOnInit("ngOnInit")
-  ngOnInit("ngOnInit"):::init ==> ngDoCheck("ngDoCheck")
-  ngDoCheck("ngDoCheck"):::change ==> ngAfterContentInit("ngAfterContentInit")
-  ngAfterContentInit("ngAfterContentInit"):::init ==> ngAfterContentChecked("ngAfterContentChecked")
-  ngAfterContentChecked("ngAfterContentChecked"):::change ==> ngAfterViewInit("ngAfterViewInit"):::init
-  ngAfterViewInit("ngAfterViewInit") ==> ngAfterViewChecked("ngAfterViewChecked")
-  ngAfterViewChecked("ngAfterViewChecked"):::change --> ngOnDestroy("ngOnDestroy"):::destroy
-  ngOnDestroy("ngOnDestroy") --> Stop((("結束")))
+<pre><code class="mermaid">flowchart TD
+  Start((&quot;開始&quot;)) &#x3D;&#x3D;&gt; ngOnChanges(&quot;ngOnChanges&quot;)
+  ngOnChanges(&quot;ngOnChanges&quot;):::change &#x3D;&#x3D;&gt; ngOnInit(&quot;ngOnInit&quot;)
+  ngOnInit(&quot;ngOnInit&quot;):::init &#x3D;&#x3D;&gt; ngDoCheck(&quot;ngDoCheck&quot;)
+  ngDoCheck(&quot;ngDoCheck&quot;):::change &#x3D;&#x3D;&gt; ngAfterContentInit(&quot;ngAfterContentInit&quot;)
+  ngAfterContentInit(&quot;ngAfterContentInit&quot;):::init &#x3D;&#x3D;&gt; ngAfterContentChecked(&quot;ngAfterContentChecked&quot;)
+  ngAfterContentChecked(&quot;ngAfterContentChecked&quot;):::change &#x3D;&#x3D;&gt; ngAfterViewInit(&quot;ngAfterViewInit&quot;):::init
+  ngAfterViewInit(&quot;ngAfterViewInit&quot;) &#x3D;&#x3D;&gt; ngAfterViewChecked(&quot;ngAfterViewChecked&quot;)
+  ngAfterViewChecked(&quot;ngAfterViewChecked&quot;):::change --&gt; ngOnDestroy(&quot;ngOnDestroy&quot;):::destroy
+  ngOnDestroy(&quot;ngOnDestroy&quot;) --&gt; Stop(((&quot;結束&quot;)))
 
-  Change(("變更")) -.-> ngOnChanges("ngOnChanges")
-  ngOnChanges("ngOnChanges") -.-> ngDoCheck("ngDoCheck")
-  ngDoCheck("ngDoCheck") -.-> ngAfterContentChecked("ngAfterContentChecked")
-  ngAfterContentChecked("ngAfterContentChecked") -.-> ngAfterViewChecked("ngAfterViewChecked")
+  Change((&quot;變更&quot;)) -.-&gt; ngOnChanges(&quot;ngOnChanges&quot;)
+  ngOnChanges(&quot;ngOnChanges&quot;) -.-&gt; ngDoCheck(&quot;ngDoCheck&quot;)
+  ngDoCheck(&quot;ngDoCheck&quot;) -.-&gt; ngAfterContentChecked(&quot;ngAfterContentChecked&quot;)
+  ngAfterContentChecked(&quot;ngAfterContentChecked&quot;) -.-&gt; ngAfterViewChecked(&quot;ngAfterViewChecked&quot;)
 
   classDef init stroke:#0f0
   classDef destroy stroke:#f00
-  classDef change stroke:#00f</pre>
+  classDef change stroke:#00f</code></pre>
 
 <p>由上圖我們可以歸納出幾個重點：</p>
 <ul>
