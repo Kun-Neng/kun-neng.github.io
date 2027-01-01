@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kun-neng.github.io/sitemap.xml

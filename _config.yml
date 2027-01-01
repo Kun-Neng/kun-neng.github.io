@@ -5,7 +5,7 @@
 # Site
 title: 爐邊雜談
 subtitle: '享受片刻寧靜'
-description: ''
+description: 'Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。'
 keywords: Web, Angular, JavaScript, Java, Vercel
 author: Kun-Neng Hung
 language:
@@ -19,7 +19,7 @@ url: https://kun-neng.github.io
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
-  trailing_index: true # Set to false to remove trailing 'index.html' from permalinks
+  trailing_index: false # Set to false to remove trailing 'index.html' from permalinks
   trailing_html: true # Set to false to remove trailing '.html' from permalinks
 
 # Directory
@@ -84,7 +84,7 @@ meta_generator: true
 date_format: YYYY-MM-DD
 time_format: HH:mm:ss
 ## updated_option supports 'mtime', 'date', 'empty'
-updated_option: 'mtime'
+updated_option: 'date'
 
 # Pagination
 ## Set per_page to 0 to disable pagination
@@ -96,6 +96,13 @@ pagination_dir: page
 include:
 exclude:
 ignore:
+
+# Sitemap
+## Docs: https://github.com/hexojs/hexo-generator-sitemap
+sitemap:
+  path: sitemap.xml
+  tags: false
+  categories: false
 
 # Extensions
 ## Plugins: https://hexo.io/plugins/
