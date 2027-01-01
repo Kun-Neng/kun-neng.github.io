@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - main  # default branch
+  pull_request:
 
 jobs:
   pages:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Taipei  # 文章網址含日期，需與本機及 _config.yml 的時區一致
     permissions:
       contents: write
     steps:
@@ -32,7 +35,19 @@ jobs:
         run: npm install
       - name: Build
         run: npm run build
+      - name: Fetch published site
+        run: git fetch --depth=1 origin +gh-pages:refs/remotes/origin/gh-pages
+      - name: Check site in browser
+        run: npx playwright test
+      - name: Upload check report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
       - name: Deploy
+        if: github.event_name == 'push'
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
