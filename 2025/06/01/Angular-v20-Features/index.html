@@ -4,26 +4,27 @@
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width">
 <meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.1.1">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
 
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
   <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="3d9lD3IGJo5FWJzoOCnzNBP7QYSk4q7ZHZndLyQ4yGU">
 
 <link rel="stylesheet" href="/css/main.css">
 
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha256-wiz7ZSCn/btzhjKDQBms9Hx4sSeUYsDrTLg7roPstac=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.19.2","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12},"copycode":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"trigger":"auto","top_n_per_article":3,"unescape":true,"preload":true}}</script><script src="/js/config.js"></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism-tomorrow","dark":"prism-tomorrow"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":3,"unescape":true,"preload":true,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="近年來 Angular 團隊採用以下功能開發的三階段流程，在架構上進行重大變革：  Vision （願景）：提出早期概念版本 Preview （預覽）：收集開發者社群的深入回饋 Stable （穩定版）：根據回饋加以完善，以求最大影響力與穩定性  以下是本次 Angular v20 版本的重要更新： 吉祥物Angular 標誌性的盾牌符號很強大，不過在過去幾個月裡，團隊與 Dart 、 Flutt">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Angular v20 Features">
-<meta property="og:url" content="https://kun-neng.github.io/2025/06/01/Angular-v20-Features/index.html">
+<meta property="og:url" content="https://kun-neng.github.io/2025/06/01/Angular-v20-Features/">
 <meta property="og:site_name" content="爐邊雜談">
 <meta property="og:description" content="近年來 Angular 團隊採用以下功能開發的三階段流程，在架構上進行重大變革：  Vision （願景）：提出早期概念版本 Preview （預覽）：收集開發者社群的深入回饋 Stable （穩定版）：根據回饋加以完善，以求最大影響力與穩定性  以下是本次 Angular v20 版本的重要更新： 吉祥物Angular 標誌性的盾牌符號很強大，不過在過去幾個月裡，團隊與 Dart 、 Flutt">
 <meta property="og:locale" content="zh_TW">
@@ -35,7 +36,7 @@
 <meta property="og:image" content="https://kun-neng.github.io/2025/06/01/Angular-v20-Features/6_enable_router_graph.png">
 <meta property="og:image" content="https://kun-neng.github.io/2025/06/01/Angular-v20-Features/7_router_visualization.png">
 <meta property="article:published_time" content="2025-06-01T13:50:28.000Z">
-<meta property="article:modified_time" content="2027-01-01T06:36:04.712Z">
+<meta property="article:modified_time" content="2025-06-01T13:50:28.000Z">
 <meta property="article:author" content="Kun-Neng Hung">
 <meta property="article:tag" content="Angular">
 <meta property="article:tag" content="Web">
@@ -46,7 +47,6 @@
 <link rel="canonical" href="https://kun-neng.github.io/2025/06/01/Angular-v20-Features/">
 
 
-
 <script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-tw","comments":true,"permalink":"https://kun-neng.github.io/2025/06/01/Angular-v20-Features/","path":"2025/06/01/Angular-v20-Features/","title":"Angular v20 Features"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
@@ -54,10 +54,30 @@
   
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E8KS90DSPY"></script>
   <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-E8KS90DSPY","only_pageview":false,"measure_protocol_api_secret":null}</script>
-  <script src="/js/third-party/analytics/google-analytics.js"></script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
 
 
 
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
 
 
 
@@ -74,12 +94,8 @@
   <main class="main">
     <div class="column">
       <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-toggle">
-    <div class="toggle" aria-label="Toggle navigation bar" role="button">
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-    </div>
+  <div class="site-nav-search popup-trigger" aria-label="Search" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
   </div>
 
   <div class="site-meta">
@@ -92,10 +108,8 @@
       <p class="site-subtitle" itemprop="description">享受片刻寧靜</p>
   </div>
 
-  <div class="site-nav-right">
-    <div class="toggle popup-trigger" aria-label="Search" role="button">
-        <i class="fa fa-search fa-fw fa-lg"></i>
-    </div>
+  <div class="site-nav-toggle" aria-label="Toggle navigation bar" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
   </div>
 </div>
 
@@ -112,28 +126,29 @@
 
 
 
-  <div class="search-pop-overlay">
-    <div class="popup search-popup"><div class="search-header">
-  <span class="search-icon">
-    <i class="fa fa-search"></i>
-  </span>
-  <div class="search-input-container">
-    <input autocomplete="off" autocapitalize="off" maxlength="80"
-           placeholder="Searching..." spellcheck="false"
-           type="search" class="search-input">
-  </div>
-  <span class="popup-btn-close" role="button">
-    <i class="fa fa-times-circle"></i>
-  </span>
-</div>
-<div class="search-result-container no-result">
-  <div class="search-result-icon">
-    <i class="fa fa-spinner fa-pulse fa-5x"></i>
-  </div>
-</div>
-
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="Searching..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
     </div>
-  </div>
+  </div></template>
 
 </header>
         
@@ -160,7 +175,7 @@
         <div class="site-overview-wrap sidebar-panel">
           <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
   <p class="site-author-name" itemprop="name">Kun-Neng Hung</p>
-  <div class="site-description" itemprop="description"></div>
+  <div class="site-description" itemprop="description">Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。</div>
 </div>
 <div class="site-state-wrap animated">
   <nav class="site-state">
@@ -224,7 +239,7 @@
 
     <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
       <meta itemprop="name" content="爐邊雜談">
-      <meta itemprop="description" content="">
+      <meta itemprop="description" content="Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。">
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
@@ -245,13 +260,6 @@
       <span class="post-meta-item-text">Posted on</span>
 
       <time title="Created: 2025-06-01 21:50:28" itemprop="dateCreated datePublished" datetime="2025-06-01T21:50:28+08:00">2025-06-01</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2027-01-01 14:36:04" itemprop="dateModified" datetime="2027-01-01T14:36:04+08:00">2027-01-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -289,15 +297,15 @@
 </tr>
 </thead>
 <tbody><tr>
-<td align="center"><img data-src="/2025/06/01/Angular-v20-Features/1_Angular_shaped_character.png" class=""></td>
-<td align="center"><img data-src="/2025/06/01/Angular-v20-Features/2_Anglerfish.png" class=""></td>
-<td align="center"><img data-src="/2025/06/01/Angular-v20-Features/3_Anglerfish_variation.png" class=""></td>
+<td align="center"><img loading="lazy" src="/2025/06/01/Angular-v20-Features/1_Angular_shaped_character.png" class=""></td>
+<td align="center"><img loading="lazy" src="/2025/06/01/Angular-v20-Features/2_Anglerfish.png" class=""></td>
+<td align="center"><img loading="lazy" src="/2025/06/01/Angular-v20-Features/3_Anglerfish_variation.png" class=""></td>
 </tr>
 </tbody></table>
 <p>投票 <a target="_blank" rel="noopener" href="https://github.com/angular/angular/discussions/61733">RFC - Angular official mascot #61733</a></p>
 <h3 id="Signals"><a href="#Signals" class="headerlink" title="Signals"></a>Signals</h3><p>在 Angular v16 引入響應式的 Signal ，它可以用於管理元件的狀態。</p>
 <p>Signals 家族</p>
-<img data-src="/2025/06/01/Angular-v20-Features/4_Signals_family.png" class="">
+<img loading="lazy" src="/2025/06/01/Angular-v20-Features/4_Signals_family.png" class="">
 
 <ul>
 <li><h4 id="resource-API"><a href="#resource-API" class="headerlink" title="resource API"></a><code>resource</code> API</h4><p>考量到使用 Signal 處理異步任務（那些完成時間無法預測的任務），團隊被引導出新的 <code>resource</code> API ，一個用於宣告異步依賴的新原語（ primitive ）。使用 <code>resource</code> 可以將狀態、值和其他屬性做為 Signal 來存取，無縫地將它們整合到其他基於 Signal 的邏輯和範本中。</p>
@@ -409,7 +417,7 @@
 <ul>
 <li><h4 id="水合（-Hydration-）"><a href="#水合（-Hydration-）" class="headerlink" title="水合（ Hydration ）"></a>水合（ Hydration ）</h4><p>在 v16 版本中，完整應用程式水合（ full application hydration ）會重複使用伺服器渲染的 DOM 結構，並持久化應用程式狀態，同時傳輸已由伺服器擷取的應用程式資料。如果沒有啟用水合， SSR 應用程式將需要銷毀並重新渲染整個應用程式的 DOM 。增量式水合（ incremental hydration ） 在 v19 版本以開發者預覽的形式登場，其明確目標是幫助開發者交付快速載入的應用程式，因為初始載入對於創造絕佳的終端使用者體驗非常重要。</p>
 <p>憑藉增量式水合的強大功能，開發者可以選擇範本的哪些部分延遲載入和水合，從而減少打包體積和互動時間。增量式水合自 v20 版本起已進入穩定版，這意味著開發者可以放心地享受這個強大新功能帶來的好處。</p>
-<img data-src="/2025/06/01/Angular-v20-Features/5_incremental_hydration.png" class="">
+<img loading="lazy" src="/2025/06/01/Angular-v20-Features/5_incremental_hydration.png" class="">
 
 <p>使用步驟：</p>
 <ol>
@@ -483,10 +491,10 @@
 <li><h4 id="工具鏈更新"><a href="#工具鏈更新" class="headerlink" title="工具鏈更新"></a>工具鏈更新</h4><ul>
 <li>Angular DevTools 的路由視覺化（ Router Visualization ）實驗性支援，啟動方式如下：</li>
 </ul>
-<img data-src="/2025/06/01/Angular-v20-Features/6_enable_router_graph.png" class="">
+<img loading="lazy" src="/2025/06/01/Angular-v20-Features/6_enable_router_graph.png" class="">
 
 <p>完成後，即可看到執行期的視覺化路由。</p>
-<img data-src="/2025/06/01/Angular-v20-Features/7_router_visualization.png" class="">
+<img loading="lazy" src="/2025/06/01/Angular-v20-Features/7_router_visualization.png" class="">
 
 <ul>
 <li>Webpack 已從 <code>ng new</code> 移除，意味著簡化建置系統和依賴項，這使得新建立的 Angular 專案的依賴項減少了約 40% 。</li>
@@ -566,6 +574,11 @@
   </footer>
 
   
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
   <div class="back-to-top" role="button" aria-label="Back to top">
     <i class="fa fa-arrow-up fa-lg"></i>
     <span>0%</span>
@@ -575,31 +588,8 @@
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
-
-
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous"></script>
-<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/next-boot.js"></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
-<script src="/js/third-party/search/local-search.js"></script>
-
-
-  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.min.js","integrity":"sha256-TtLOdUA8mstPoO6sGvHIGx2ceXrrX4KgIItO06XOn8A="}}</script>
-  <script src="/js/third-party/tags/mermaid.js"></script>
-
-
-
-
-
-  
-
-
-
-
-<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"github-dark"}</script>
-<script src="/js/third-party/comments/utterances.js"></script>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
 
 </body>
 </html>

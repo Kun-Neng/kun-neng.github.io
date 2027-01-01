@@ -4,26 +4,27 @@
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width">
 <meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.1.1">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
 
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
   <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="3d9lD3IGJo5FWJzoOCnzNBP7QYSk4q7ZHZndLyQ4yGU">
 
 <link rel="stylesheet" href="/css/main.css">
 
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha256-wiz7ZSCn/btzhjKDQBms9Hx4sSeUYsDrTLg7roPstac=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.19.2","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12},"copycode":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"trigger":"auto","top_n_per_article":3,"unescape":true,"preload":true}}</script><script src="/js/config.js"></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism-tomorrow","dark":"prism-tomorrow"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":3,"unescape":true,"preload":true,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="在 Angular CLI 20.1.0 加入了 MCP 伺服器，協助開發者基於 Angular 提供的官方 API 進行快速、可靠、準確地建立應用程式各項功能，也確保生成的程式碼會同步 Angular 官方最新的最佳實踐。   Model Context Protocol (MCP)想像有一個 AI 模型，它要跟外部世界（例如資料庫、 API 、檔案系統、甚至公司內部系統）互動，但不同系統的介面">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Angular CLI MCP 介紹">
-<meta property="og:url" content="https://kun-neng.github.io/2025/09/13/Angular-CLI-MCP/index.html">
+<meta property="og:url" content="https://kun-neng.github.io/2025/09/13/Angular-CLI-MCP/">
 <meta property="og:site_name" content="爐邊雜談">
 <meta property="og:description" content="在 Angular CLI 20.1.0 加入了 MCP 伺服器，協助開發者基於 Angular 提供的官方 API 進行快速、可靠、準確地建立應用程式各項功能，也確保生成的程式碼會同步 Angular 官方最新的最佳實踐。   Model Context Protocol (MCP)想像有一個 AI 模型，它要跟外部世界（例如資料庫、 API 、檔案系統、甚至公司內部系統）互動，但不同系統的介面">
 <meta property="og:locale" content="zh_TW">
@@ -47,7 +48,7 @@
 <meta property="og:image" content="https://kun-neng.github.io/2025/09/13/Angular-CLI-MCP/11_5_template_updated.png">
 <meta property="og:image" content="https://kun-neng.github.io/2025/09/13/Angular-CLI-MCP/11_6_template_updated.png">
 <meta property="article:published_time" content="2025-09-13T13:11:07.000Z">
-<meta property="article:modified_time" content="2027-01-01T06:36:04.715Z">
+<meta property="article:modified_time" content="2025-09-13T13:11:07.000Z">
 <meta property="article:author" content="Kun-Neng Hung">
 <meta property="article:tag" content="Angular">
 <meta property="article:tag" content="Web">
@@ -60,7 +61,6 @@
 <link rel="canonical" href="https://kun-neng.github.io/2025/09/13/Angular-CLI-MCP/">
 
 
-
 <script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-tw","comments":true,"permalink":"https://kun-neng.github.io/2025/09/13/Angular-CLI-MCP/","path":"2025/09/13/Angular-CLI-MCP/","title":"Angular CLI MCP 介紹"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
@@ -68,10 +68,30 @@
   
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E8KS90DSPY"></script>
   <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-E8KS90DSPY","only_pageview":false,"measure_protocol_api_secret":null}</script>
-  <script src="/js/third-party/analytics/google-analytics.js"></script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
 
 
 
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
 
 
 
@@ -88,12 +108,8 @@
   <main class="main">
     <div class="column">
       <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-toggle">
-    <div class="toggle" aria-label="Toggle navigation bar" role="button">
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-    </div>
+  <div class="site-nav-search popup-trigger" aria-label="Search" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
   </div>
 
   <div class="site-meta">
@@ -106,10 +122,8 @@
       <p class="site-subtitle" itemprop="description">享受片刻寧靜</p>
   </div>
 
-  <div class="site-nav-right">
-    <div class="toggle popup-trigger" aria-label="Search" role="button">
-        <i class="fa fa-search fa-fw fa-lg"></i>
-    </div>
+  <div class="site-nav-toggle" aria-label="Toggle navigation bar" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
   </div>
 </div>
 
@@ -126,28 +140,29 @@
 
 
 
-  <div class="search-pop-overlay">
-    <div class="popup search-popup"><div class="search-header">
-  <span class="search-icon">
-    <i class="fa fa-search"></i>
-  </span>
-  <div class="search-input-container">
-    <input autocomplete="off" autocapitalize="off" maxlength="80"
-           placeholder="Searching..." spellcheck="false"
-           type="search" class="search-input">
-  </div>
-  <span class="popup-btn-close" role="button">
-    <i class="fa fa-times-circle"></i>
-  </span>
-</div>
-<div class="search-result-container no-result">
-  <div class="search-result-icon">
-    <i class="fa fa-spinner fa-pulse fa-5x"></i>
-  </div>
-</div>
-
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="Searching..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
     </div>
-  </div>
+  </div></template>
 
 </header>
         
@@ -174,7 +189,7 @@
         <div class="site-overview-wrap sidebar-panel">
           <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
   <p class="site-author-name" itemprop="name">Kun-Neng Hung</p>
-  <div class="site-description" itemprop="description"></div>
+  <div class="site-description" itemprop="description">Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。</div>
 </div>
 <div class="site-state-wrap animated">
   <nav class="site-state">
@@ -238,7 +253,7 @@
 
     <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
       <meta itemprop="name" content="爐邊雜談">
-      <meta itemprop="description" content="">
+      <meta itemprop="description" content="Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。">
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
@@ -259,13 +274,6 @@
       <span class="post-meta-item-text">Posted on</span>
 
       <time title="Created: 2025-09-13 21:11:07" itemprop="dateCreated datePublished" datetime="2025-09-13T21:11:07+08:00">2025-09-13</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2027-01-01 14:36:04" itemprop="dateModified" datetime="2027-01-01T14:36:04+08:00">2027-01-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -295,7 +303,7 @@
     
     
     <div class="post-body" itemprop="articleBody"><p>在 <a target="_blank" rel="noopener" href="https://github.com/angular/angular-cli/releases/tag/20.1.0">Angular CLI 20.1.0</a> 加入了 MCP 伺服器，協助開發者基於 Angular 提供的官方 API 進行快速、可靠、準確地建立應用程式各項功能，也確保生成的程式碼會同步 Angular 官方最新的最佳實踐。</p>
-<img data-src="/2025/09/13/Angular-CLI-MCP/1_angular_cli_add_initial_mcp_server.png" class="">
+<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/1_angular_cli_add_initial_mcp_server.png" class="">
 
 <h3 id="Model-Context-Protocol-MCP"><a href="#Model-Context-Protocol-MCP" class="headerlink" title="Model Context Protocol (MCP)"></a><a target="_blank" rel="noopener" href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol (MCP)</a></h3><p>想像有一個 AI 模型，它要跟外部世界（例如資料庫、 API 、檔案系統、甚至公司內部系統）互動，但不同系統的介面和規則都不一樣。如果要讓 AI 模型連接不同的工具或資料來源，開發者常常需要寫一堆客製化程式，像是自己設計 API 、格式轉換、錯誤處理等等，耗時且不易共享。</p>
 <p>MCP 的出現，解決了上述問題，因為 MCP 像一個結合翻譯官與溝通規範的媒介，讓 AI 模型與各種不同來源的資料或工具，用統一的方式來交談。</p>
@@ -309,7 +317,7 @@
 <li><p>首先建立一個 Angular 20.1.0 版本（或以上）的專案，以專案名稱 <code>angular-cli-mcp</code> 為例：<br><code>npx @angular/cli@20.1.0 new angular-cli-mcp</code></p>
 </li>
 <li><p>使用以下指令來啟動 MCP 伺服器，執行結束會有指引說明如何設定本機環境：<br><code>ng mcp</code></p>
-<img data-src="/2025/09/13/Angular-CLI-MCP/2_ng_mcp.png" class="">
+<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/2_ng_mcp.png" class="">
 </li>
 <li><p>在專案根目錄建立 <code>.vscode/mcp.json</code> 檔案（以 VS Code 為例），並加入以下設定：</p>
 <pre class="line-numbers language-none"><code class="language-none">&#123;
@@ -328,18 +336,18 @@
 </li>
 <li><p>啟動 MCP 伺服器的方式（以下二擇一）</p>
 <ol>
-<li>在 <code>mcp.json</code> 檔案中可看到在 <code>angular-cli</code> MCP 伺服器加入後出現的選項：<img data-src="/2025/09/13/Angular-CLI-MCP/3_mcp_configurations.png" class="">
-點選＂開始＂後即可啟動 MCP 伺服器：<img data-src="/2025/09/13/Angular-CLI-MCP/4_mcp_is_running.png" class=""></li>
-<li>在延伸模組中的 MCP 伺服器選取 <code>angular-cli</code> 後，手動啟動伺服器：<img data-src="/2025/09/13/Angular-CLI-MCP/5_extension.png" class=""></li>
+<li>在 <code>mcp.json</code> 檔案中可看到在 <code>angular-cli</code> MCP 伺服器加入後出現的選項：<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/3_mcp_configurations.png" class="">
+點選＂開始＂後即可啟動 MCP 伺服器：<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/4_mcp_is_running.png" class=""></li>
+<li>在延伸模組中的 MCP 伺服器選取 <code>angular-cli</code> 後，手動啟動伺服器：<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/5_extension.png" class=""></li>
 </ol>
 </li>
 <li><p>在 agent 模式下，以 prompt 進行設定檢查：</p>
-<img data-src="/2025/09/13/Angular-CLI-MCP/6_angular_cli_mcp_tools.png" class="">
+<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/6_angular_cli_mcp_tools.png" class="">
 <p>目前 MCP 伺服器提供三個工具：</p>
 <ul>
-<li><code>search_documentation</code> 搜尋在 <a target="_blank" rel="noopener" href="https://angular.dev/">https://angular.dev</a> 的 Angular 官方文件，提供 API 使用說明與開發範例等（下圖僅擷取部分回應內容）。<img data-src="/2025/09/13/Angular-CLI-MCP/7_search_documentation.png" class=""></li>
-<li><code>list_projects</code> 列出 <code>angular.json</code> 檔案內所定義的應用程式（ applications ）和函式庫（ libraries ）。<img data-src="/2025/09/13/Angular-CLI-MCP/8_list_projects.png" class=""></li>
-<li><code>get_best_practices</code> 使用 <code>#angular-cli</code> 提供 Angular 官方完整的最佳實踐指南（下圖僅擷取部分回應內容）。<img data-src="/2025/09/13/Angular-CLI-MCP/9_get_best_practices.png" class=""></li>
+<li><code>search_documentation</code> 搜尋在 <a target="_blank" rel="noopener" href="https://angular.dev/">https://angular.dev</a> 的 Angular 官方文件，提供 API 使用說明與開發範例等（下圖僅擷取部分回應內容）。<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/7_search_documentation.png" class=""></li>
+<li><code>list_projects</code> 列出 <code>angular.json</code> 檔案內所定義的應用程式（ applications ）和函式庫（ libraries ）。<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/8_list_projects.png" class=""></li>
+<li><code>get_best_practices</code> 使用 <code>#angular-cli</code> 提供 Angular 官方完整的最佳實踐指南（下圖僅擷取部分回應內容）。<img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/9_get_best_practices.png" class=""></li>
 </ul>
 </li>
 </ol>
@@ -352,10 +360,10 @@
 </blockquote>
 <p> 在送出 prompt 後，我們可以經由以下的 response 檢查它的思考邏輯是否正確：</p>
 <ol>
-<li>建立資料夾 <code>posts</code> 與服務 <code>post</code> <img data-src="/2025/09/13/Angular-CLI-MCP/10_1_prompt.png" class=""></li>
-<li>由於需要取得後端 API 資料，需要提供 <code>HttpClient</code> <img data-src="/2025/09/13/Angular-CLI-MCP/10_2_providehttpclient.png" class=""></li>
-<li>參考 Angular 官方命名規則，修改服務名稱為 <code>post.service.ts</code> <img data-src="/2025/09/13/Angular-CLI-MCP/10_3_post_service.png" class=""></li>
-<li>顯示 <code>post.service.ts</code> 實作內容 <img data-src="/2025/09/13/Angular-CLI-MCP/10_4_post_service.png" class=""></li>
+<li>建立資料夾 <code>posts</code> 與服務 <code>post</code> <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/10_1_prompt.png" class=""></li>
+<li>由於需要取得後端 API 資料，需要提供 <code>HttpClient</code> <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/10_2_providehttpclient.png" class=""></li>
+<li>參考 Angular 官方命名規則，修改服務名稱為 <code>post.service.ts</code> <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/10_3_post_service.png" class=""></li>
+<li>顯示 <code>post.service.ts</code> 實作內容 <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/10_4_post_service.png" class=""></li>
 </ol>
 </li>
 <li><p>在 <code>posts</code> 資料夾內建立元件，以顯示取得的後端資料</p>
@@ -364,12 +372,12 @@
 </blockquote>
 <p> 在送出 prompt 後，我們可以經由以下的 response 檢查它的思考邏輯是否正確：</p>
 <ol>
-<li>任務拆解，並建立 <code>posts</code> 元件 <img data-src="/2025/09/13/Angular-CLI-MCP/11_1_prompt.png" class=""></li>
-<li>設定並更新路由 <img data-src="/2025/09/13/Angular-CLI-MCP/11_2_routes.png" class=""></li>
-<li>在調整路由的過程中，會持續檢查錯誤並修正 <img data-src="/2025/09/13/Angular-CLI-MCP/11_3_routes_and_modification.png" class=""></li>
-<li>在元件注入服務，並修正錯誤 <img data-src="/2025/09/13/Angular-CLI-MCP/11_4_dependency_injection.png" class=""></li>
-<li>更新 <code>posts.component.html</code> 內容，以顯示後端資料 <img data-src="/2025/09/13/Angular-CLI-MCP/11_5_template_updated.png" class=""></li>
-<li>清理 <code>app.component.html</code> 內容，將路由導到 <code>posts</code> 元件 <img data-src="/2025/09/13/Angular-CLI-MCP/11_6_template_updated.png" class=""></li>
+<li>任務拆解，並建立 <code>posts</code> 元件 <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/11_1_prompt.png" class=""></li>
+<li>設定並更新路由 <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/11_2_routes.png" class=""></li>
+<li>在調整路由的過程中，會持續檢查錯誤並修正 <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/11_3_routes_and_modification.png" class=""></li>
+<li>在元件注入服務，並修正錯誤 <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/11_4_dependency_injection.png" class=""></li>
+<li>更新 <code>posts.component.html</code> 內容，以顯示後端資料 <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/11_5_template_updated.png" class=""></li>
+<li>清理 <code>app.component.html</code> 內容，將路由導到 <code>posts</code> 元件 <img loading="lazy" src="/2025/09/13/Angular-CLI-MCP/11_6_template_updated.png" class=""></li>
 </ol>
 </li>
 </ul>
@@ -440,6 +448,11 @@
   </footer>
 
   
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
   <div class="back-to-top" role="button" aria-label="Back to top">
     <i class="fa fa-arrow-up fa-lg"></i>
     <span>0%</span>
@@ -449,31 +462,8 @@
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
-
-
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous"></script>
-<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/next-boot.js"></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
-<script src="/js/third-party/search/local-search.js"></script>
-
-
-  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.min.js","integrity":"sha256-TtLOdUA8mstPoO6sGvHIGx2ceXrrX4KgIItO06XOn8A="}}</script>
-  <script src="/js/third-party/tags/mermaid.js"></script>
-
-
-
-
-
-  
-
-
-
-
-<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"github-dark"}</script>
-<script src="/js/third-party/comments/utterances.js"></script>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
 
 </body>
 </html>

@@ -4,26 +4,27 @@
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width">
 <meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.1.1">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
 
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
   <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="3d9lD3IGJo5FWJzoOCnzNBP7QYSk4q7ZHZndLyQ4yGU">
 
 <link rel="stylesheet" href="/css/main.css">
 
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha256-wiz7ZSCn/btzhjKDQBms9Hx4sSeUYsDrTLg7roPstac=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.19.2","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12},"copycode":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"trigger":"auto","top_n_per_article":3,"unescape":true,"preload":true}}</script><script src="/js/config.js"></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism-tomorrow","dark":"prism-tomorrow"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":3,"unescape":true,"preload":true,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="MedGemma 2 是 Google 以 Gemma 4 為基礎的醫療開放模型。本文介紹它的兩個版本、新功能與病理評測結果，再以 llama-server 在本機載入 GGUF ，用 TypeScript 從全玻片影像切出 tile 、逐一分析並彙整成報告，病理影像全程不離開你的電腦。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="用 llama.cpp 在本機執行 MedGemma 2：病理切片影像分析實作">
-<meta property="og:url" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/index.html">
+<meta property="og:url" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/">
 <meta property="og:site_name" content="爐邊雜談">
 <meta property="og:description" content="MedGemma 2 是 Google 以 Gemma 4 為基礎的醫療開放模型。本文介紹它的兩個版本、新功能與病理評測結果，再以 llama-server 在本機載入 GGUF ，用 TypeScript 從全玻片影像切出 tile 、逐一分析並彙整成報告，病理影像全程不離開你的電腦。">
 <meta property="og:locale" content="zh_TW">
@@ -32,7 +33,7 @@
 <meta property="og:image" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/3_tumor_tile.jpg">
 <meta property="og:image" content="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/4_false_positive_tile.jpg">
 <meta property="article:published_time" content="2026-12-12T12:00:00.000Z">
-<meta property="article:modified_time" content="2027-01-01T06:36:04.749Z">
+<meta property="article:modified_time" content="2026-12-12T12:00:00.000Z">
 <meta property="article:author" content="Kun-Neng Hung">
 <meta property="article:tag" content="TypeScript">
 <meta property="article:tag" content="Gemma">
@@ -46,7 +47,6 @@
 <link rel="canonical" href="https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/">
 
 
-
 <script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-tw","comments":true,"permalink":"https://kun-neng.github.io/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/","path":"2026/12/12/用-llama-cpp-在本機執行-MedGemma-2-病理切片影像分析實作/","title":"用 llama.cpp 在本機執行 MedGemma 2：病理切片影像分析實作"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
@@ -54,10 +54,30 @@
   
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E8KS90DSPY"></script>
   <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-E8KS90DSPY","only_pageview":false,"measure_protocol_api_secret":null}</script>
-  <script src="/js/third-party/analytics/google-analytics.js"></script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
 
 
 
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
 
 
 
@@ -74,12 +94,8 @@
   <main class="main">
     <div class="column">
       <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-toggle">
-    <div class="toggle" aria-label="Toggle navigation bar" role="button">
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-    </div>
+  <div class="site-nav-search popup-trigger" aria-label="Search" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
   </div>
 
   <div class="site-meta">
@@ -92,10 +108,8 @@
       <p class="site-subtitle" itemprop="description">享受片刻寧靜</p>
   </div>
 
-  <div class="site-nav-right">
-    <div class="toggle popup-trigger" aria-label="Search" role="button">
-        <i class="fa fa-search fa-fw fa-lg"></i>
-    </div>
+  <div class="site-nav-toggle" aria-label="Toggle navigation bar" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
   </div>
 </div>
 
@@ -112,28 +126,29 @@
 
 
 
-  <div class="search-pop-overlay">
-    <div class="popup search-popup"><div class="search-header">
-  <span class="search-icon">
-    <i class="fa fa-search"></i>
-  </span>
-  <div class="search-input-container">
-    <input autocomplete="off" autocapitalize="off" maxlength="80"
-           placeholder="Searching..." spellcheck="false"
-           type="search" class="search-input">
-  </div>
-  <span class="popup-btn-close" role="button">
-    <i class="fa fa-times-circle"></i>
-  </span>
-</div>
-<div class="search-result-container no-result">
-  <div class="search-result-icon">
-    <i class="fa fa-spinner fa-pulse fa-5x"></i>
-  </div>
-</div>
-
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="Searching..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
     </div>
-  </div>
+  </div></template>
 
 </header>
         
@@ -160,7 +175,7 @@
         <div class="site-overview-wrap sidebar-panel">
           <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
   <p class="site-author-name" itemprop="name">Kun-Neng Hung</p>
-  <div class="site-description" itemprop="description"></div>
+  <div class="site-description" itemprop="description">Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。</div>
 </div>
 <div class="site-state-wrap animated">
   <nav class="site-state">
@@ -224,7 +239,7 @@
 
     <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
       <meta itemprop="name" content="爐邊雜談">
-      <meta itemprop="description" content="">
+      <meta itemprop="description" content="Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。">
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
@@ -245,13 +260,6 @@
       <span class="post-meta-item-text">Posted on</span>
 
       <time title="Created: 2026-12-12 20:00:00" itemprop="dateCreated datePublished" datetime="2026-12-12T20:00:00+08:00">2026-12-12</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2027-01-01 14:36:04" itemprop="dateModified" datetime="2027-01-01T14:36:04+08:00">2027-01-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -281,7 +289,7 @@
 <p>本文的模型規格與官方評測數據取自 2026 年 12 月的 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card">MedGemma 2 model card</a>；指令與實測數據則於 Windows 11 、 RTX 3060 Ti 8 GB 、以 <code>winget</code> 安裝的 <code>llama.cpp</code> （ Vulkan 版， build 12199 ）上驗證。</p>
 </blockquote>
 <h2 id="MedGemma-2-是什麼"><a href="#MedGemma-2-是什麼" class="headerlink" title="MedGemma 2 是什麼"></a>MedGemma 2 是什麼</h2><p>MedGemma 屬於 Google 的 <a target="_blank" rel="noopener" href="http://goo.gle/hai-def">Health AI Developer Foundations</a> （ HAI-DEF ）系列，定位是給醫療 AI 開發者的基礎模型，而不是直接給醫師使用的產品。第一代 MedGemma 於 2025 年推出，建立在 Gemma 3 上； MedGemma 1.5 加入了 CT 、 MRI 與全玻片病理影像的支援。 <a target="_blank" rel="noopener" href="https://developers.google.com/health-ai-developer-foundations/medgemma/model-card">MedGemma 2</a> 則改以 Gemma 4 為基礎，重點從「回答醫學問題」轉向「完成多步驟的臨床工作流程」。</p>
-<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/1_MedGemma_2_overview_capabilities.png" class="" title="MedGemma 2 的兩個版本與支援的能力">
+<img loading="lazy" src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/1_MedGemma_2_overview_capabilities.png" class="" title="MedGemma 2 的兩個版本與支援的能力">
 
 <p>上圖是 Google 整理的 MedGemma 2 能力總覽（圖片來源： <a target="_blank" rel="noopener" href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">Introducing MedGemma 2</a>），分成四類：</p>
 <ul>
@@ -451,7 +459,7 @@
 <li>輸入框右下方的燈泡圖示（ Reasoning effort ）改為「 Off 」，關閉思考模式。</li>
 <li>點左下角的「 + 」→「 Tools 」，取消勾選內建的「 Browser 」工具。網頁介面預設會在每個請求附上 <code>get_datetime</code> 與 <code>get_info</code> 兩個工具，實測只要請求中帶有工具， MedGemma 2 就會把「這題要不要使用工具」之類的推理過程直接寫進回答，即使關閉思考模式也一樣，測試 4 次都是如此。</li>
 </ul>
-<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/2_llama_server_webui.png" class="" title="llama-server 網頁介面：上傳病理影像並提問">
+<img loading="lazy" src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/2_llama_server_webui.png" class="" title="llama-server 網頁介面：上傳病理影像並提問">
 
 <p>截圖中上傳的是 CAMELYON16 的一張腫瘤 tile （出處見「實測結果」）。使用者訊息下方的「 1,199 tokens 」是整個 prompt 的長度，其中 1,120 個是影像，代表 <code>--image-min-tokens</code> 已經生效。網頁介面沒有指定 <code>temperature</code> ，會使用預設的取樣參數，同一張影像重問可能得到不同的答案：實測同一張腫瘤 tile ，有一次的回答是「無法確定是否有轉移腫瘤」。</p>
 <h2 id="實作：分析病理切片"><a href="#實作：分析病理切片" class="headerlink" title="實作：分析病理切片"></a>實作：分析病理切片</h2><p>WSI 的解析度通常在數萬乘數萬像素以上，不可能整張送進模型。標準做法是先切成小塊（ tile ），每塊單獨分析，最後再彙整。整體流程如下：</p>
@@ -799,7 +807,7 @@ results<span class="token punctuation">.</span><span class="token function">sort
 <li><strong>mmproj 用 Q8_0 即可</strong>：在這批 tile 上， Q8_0 與 BF16 的判讀完全相同， VRAM 少約 0.4 GB 。</li>
 <li><strong>開啟思考模式反而更差</strong>：每張耗時變為 6 倍，偽陽性增加到 6 張，另有 3 張的推理寫了超過 4,096 個 token 仍未結束。對這種單張影像的分類，思考模式沒有幫助。</li>
 </ul>
-<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/3_tumor_tile.jpg" class="" title="腫瘤 tile：模型判為 tumor present">
+<img loading="lazy" src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/3_tumor_tile.jpg" class="" title="腫瘤 tile：模型判為 tumor present">
 
 <p>上圖是一張腫瘤 tile （影像來源： <a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/Data/">CAMELYON16</a> 的 <code>tumor_091.tif</code> ，第 0 層座標 x&#x3D;34816 、 y&#x3D;29696 ， CC0 授權）。設定 B 的判讀為：</p>
 <pre class="line-numbers language-json" data-language="json"><code class="language-json"><span class="token punctuation">&#123;</span>
@@ -809,7 +817,7 @@ results<span class="token punctuation">.</span><span class="token function">sort
 <span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
 
 <p>影像 token 數的影響在自由問答時更明顯。用同一張 tile 直接問「是否有轉移腫瘤」，設定 A 的回答是「無法確定，細胞排列相對一致，可能符合正常淋巴結的結構」；設定 B 則指出「細胞核增大、核仁明顯，結構紊亂，判斷有轉移腫瘤」。</p>
-<img data-src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/4_false_positive_tile.jpg" class="" title="偽陽性 tile：模型判為淋巴瘤">
+<img loading="lazy" src="/2026/12/12/%E7%94%A8-llama-cpp-%E5%9C%A8%E6%9C%AC%E6%A9%9F%E5%9F%B7%E8%A1%8C-MedGemma-2-%E7%97%85%E7%90%86%E5%88%87%E7%89%87%E5%BD%B1%E5%83%8F%E5%88%86%E6%9E%90%E5%AF%A6%E4%BD%9C/4_false_positive_tile.jpg" class="" title="偽陽性 tile：模型判為淋巴瘤">
 
 <p>設定 B 與 C 唯一的偽陽性是上面這張 tile （影像來源： <a target="_blank" rel="noopener" href="https://camelyon17.grand-challenge.org/Data/">CAMELYON16</a> 的 <code>tumor_091.tif</code> ，第 0 層座標 x&#x3D;26624 、 y&#x3D;19456 ， CC0 授權）。依標註，它離腫瘤區域很遠，但畫面右側有一片細胞較大、染色較淡的區域，模型判讀為「高惡性度淋巴瘤」。這類外觀與腫瘤相似的正常結構，正是需要病理醫師複核的原因。</p>
 <h3 id="整張切片"><a href="#整張切片" class="headerlink" title="整張切片"></a>整張切片</h3><p>上面的 49 張 tile 都是最容易判斷的情況。實際對整張切片的 709 張 tile 執行步驟 5 （設定 B ），再依標註中腫瘤區域占 tile 的比例分組：</p>
@@ -1038,6 +1046,11 @@ results<span class="token punctuation">.</span><span class="token function">sort
   </footer>
 
   
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
   <div class="back-to-top" role="button" aria-label="Back to top">
     <i class="fa fa-arrow-up fa-lg"></i>
     <span>0%</span>
@@ -1047,31 +1060,8 @@ results<span class="token punctuation">.</span><span class="token function">sort
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
-
-
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous"></script>
-<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/next-boot.js"></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
-<script src="/js/third-party/search/local-search.js"></script>
-
-
-  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.min.js","integrity":"sha256-TtLOdUA8mstPoO6sGvHIGx2ceXrrX4KgIItO06XOn8A="}}</script>
-  <script src="/js/third-party/tags/mermaid.js"></script>
-
-
-
-
-
-  
-
-
-
-
-<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"github-dark"}</script>
-<script src="/js/third-party/comments/utterances.js"></script>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
 
 </body>
 </html>

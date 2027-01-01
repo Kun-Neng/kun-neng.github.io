@@ -4,26 +4,27 @@
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width">
 <meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.1.1">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
 
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
   <link rel="mask-icon" href="/images/logo.svg" color="#222">
+  <meta name="google-site-verification" content="3d9lD3IGJo5FWJzoOCnzNBP7QYSk4q7ZHZndLyQ4yGU">
 
 <link rel="stylesheet" href="/css/main.css">
 
 
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha256-wiz7ZSCn/btzhjKDQBms9Hx4sSeUYsDrTLg7roPstac=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.19.2","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12},"copycode":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"trigger":"auto","top_n_per_article":3,"unescape":true,"preload":true}}</script><script src="/js/config.js"></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"kun-neng.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":false,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism-tomorrow","dark":"prism-tomorrow"},"copy_button":{"enable":true,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":true,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"Searching...","empty":"We didn't find any results for the search: ${query}","hits_time":"${hits} results found in ${time} ms","hits":"${hits} results found"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":3,"unescape":true,"preload":true,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="介紹 Google 開放權重模型 Gemma 4 的多模態、思考模式、原生函式呼叫與 MoE 架構，並以 LM Studio 啟動 OpenAI 相容 API ，用 TypeScript 實作聊天、收據圖片轉 JSON 與專案助理代理程式，附上結構化輸出與工具呼叫的實測踩雷紀錄。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="在地端執行 Gemma 4：用 LM Studio 與 TypeScript 打造離線 AI 工作流">
-<meta property="og:url" content="https://kun-neng.github.io/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/index.html">
+<meta property="og:url" content="https://kun-neng.github.io/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/">
 <meta property="og:site_name" content="爐邊雜談">
 <meta property="og:description" content="介紹 Google 開放權重模型 Gemma 4 的多模態、思考模式、原生函式呼叫與 MoE 架構，並以 LM Studio 啟動 OpenAI 相容 API ，用 TypeScript 實作聊天、收據圖片轉 JSON 與專案助理代理程式，附上結構化輸出與工具呼叫的實測踩雷紀錄。">
 <meta property="og:locale" content="zh_TW">
@@ -42,7 +43,7 @@
 <meta property="og:image" content="https://kun-neng.github.io/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/13_tools_result.png">
 <meta property="og:image" content="https://kun-neng.github.io/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/14_tools_file_not_found.png">
 <meta property="article:published_time" content="2026-11-01T02:41:55.000Z">
-<meta property="article:modified_time" content="2027-01-01T06:36:04.740Z">
+<meta property="article:modified_time" content="2026-11-01T02:41:55.000Z">
 <meta property="article:author" content="Kun-Neng Hung">
 <meta property="article:tag" content="AI">
 <meta property="article:tag" content="LLM">
@@ -55,7 +56,6 @@
 <link rel="canonical" href="https://kun-neng.github.io/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/">
 
 
-
 <script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-tw","comments":true,"permalink":"https://kun-neng.github.io/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/","path":"2026/11/01/在地端執行-Gemma-4-用-LM-Studio-與-TypeScript-打造離線-AI-工作流/","title":"在地端執行 Gemma 4：用 LM Studio 與 TypeScript 打造離線 AI 工作流"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
@@ -63,10 +63,30 @@
   
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-E8KS90DSPY"></script>
   <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-E8KS90DSPY","only_pageview":false,"measure_protocol_api_secret":null}</script>
-  <script src="/js/third-party/analytics/google-analytics.js"></script>
+  <script src="/js/third-party/analytics/google-analytics.js" defer></script>
 
 
 
+
+
+
+
+
+  
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
 
 
 
@@ -83,12 +103,8 @@
   <main class="main">
     <div class="column">
       <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
-  <div class="site-nav-toggle">
-    <div class="toggle" aria-label="Toggle navigation bar" role="button">
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-    </div>
+  <div class="site-nav-search popup-trigger" aria-label="Search" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
   </div>
 
   <div class="site-meta">
@@ -101,10 +117,8 @@
       <p class="site-subtitle" itemprop="description">享受片刻寧靜</p>
   </div>
 
-  <div class="site-nav-right">
-    <div class="toggle popup-trigger" aria-label="Search" role="button">
-        <i class="fa fa-search fa-fw fa-lg"></i>
-    </div>
+  <div class="site-nav-toggle" aria-label="Toggle navigation bar" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
   </div>
 </div>
 
@@ -121,28 +135,29 @@
 
 
 
-  <div class="search-pop-overlay">
-    <div class="popup search-popup"><div class="search-header">
-  <span class="search-icon">
-    <i class="fa fa-search"></i>
-  </span>
-  <div class="search-input-container">
-    <input autocomplete="off" autocapitalize="off" maxlength="80"
-           placeholder="Searching..." spellcheck="false"
-           type="search" class="search-input">
-  </div>
-  <span class="popup-btn-close" role="button">
-    <i class="fa fa-times-circle"></i>
-  </span>
-</div>
-<div class="search-result-container no-result">
-  <div class="search-result-icon">
-    <i class="fa fa-spinner fa-pulse fa-5x"></i>
-  </div>
-</div>
-
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="Searching..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
     </div>
-  </div>
+  </div></template>
 
 </header>
         
@@ -169,7 +184,7 @@
         <div class="site-overview-wrap sidebar-panel">
           <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
   <p class="site-author-name" itemprop="name">Kun-Neng Hung</p>
-  <div class="site-description" itemprop="description"></div>
+  <div class="site-description" itemprop="description">Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。</div>
 </div>
 <div class="site-state-wrap animated">
   <nav class="site-state">
@@ -233,7 +248,7 @@
 
     <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
       <meta itemprop="name" content="爐邊雜談">
-      <meta itemprop="description" content="">
+      <meta itemprop="description" content="Kun-Neng Hung 的技術部落格，以繁體中文分享 Angular 、 TypeScript 、網頁開發與本機 AI 模型的實作筆記與教學。">
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
@@ -254,13 +269,6 @@
       <span class="post-meta-item-text">Posted on</span>
 
       <time title="Created: 2026-11-01 10:41:55" itemprop="dateCreated datePublished" datetime="2026-11-01T10:41:55+08:00">2026-11-01</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar-check"></i>
-      </span>
-      <span class="post-meta-item-text">Edited on</span>
-      <time title="Modified: 2027-01-01 14:36:04" itemprop="dateModified" datetime="2027-01-01T14:36:04+08:00">2027-01-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -434,14 +442,14 @@
 <p>每個版本另有 <code>-qat</code> 後綴的變體，代表<strong>量化感知訓練</strong>（ Quantization-Aware Training ）：模型在訓練階段就考慮了低位元量化的誤差，因此在相同大小下通常比一般量化版本保有更好的品質，建議優先選用。</p>
 <h3 id="方法一：圖形介面"><a href="#方法一：圖形介面" class="headerlink" title="方法一：圖形介面"></a>方法一：圖形介面</h3><ol>
 <li><p>從 <a target="_blank" rel="noopener" href="https://lmstudio.ai/download">LM Studio 下載頁面</a>下載並安裝。頁面最上方的 <strong>Bionic</strong> 是另一個<a target="_blank" rel="noopener" href="https://lmstudio.ai/docs/bionic">獨立的代理程式應用</a>，操作方式與本文不同，請選擇下方的 <strong>Download LM Studio</strong> 。</p>
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/1_download_lm_studio.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/1_download_lm_studio.png" class="">
 <p>第一次開啟 LM Studio 會先看到歡迎畫面，按下 <strong>Get Started</strong> 後，它會推薦第一個要下載的模型。以筆者的環境為例，推薦的正是 <code>google/gemma-4-e4b</code> ，可以直接下載，或按 <strong>Skip for now</strong> 稍後再下載：</p>
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/2_lm_studio_get_started.png" class="">
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/3_lm_studio_first_model.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/2_lm_studio_get_started.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/3_lm_studio_first_model.png" class="">
 </li>
 <li><p>點選左側側邊欄的 <strong>Model Search</strong> ，在彈出的搜尋視窗中輸入 <code>Gemma 4 E4B</code> ，選擇 Google 官方的模型。右側的 <strong>Download Options</strong> 會依照你的硬體推薦合適的量化版本（筆者的環境為 <code>Q4_K_M</code> ，並標示 <strong>Full GPU Offload Possible</strong> ，代表整個模型都能放進 GPU ），按下 <strong>Download</strong> 下載：</p>
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/4_lm_studio_discover_tab.png" class="">
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/5_lm_studio_gemma_4_e4b.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/4_lm_studio_discover_tab.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/5_lm_studio_gemma_4_e4b.png" class="">
 <p>模型資訊中的 <strong>Capabilities</strong> 標示了它在 LM Studio 中可以使用的能力：</p>
 </li>
 </ol>
@@ -454,8 +462,8 @@
 <p>雖然下方 README 提到小模型支援音訊， Capabilities 卻沒有列出音訊，語音轉文字需要改用其他工具（詳見 <a href="/2026/11/05/%E7%94%A8-llama-cpp-%E8%88%87-TypeScript-%E5%AF%A6%E4%BD%9C-Gemma-4-%E8%AA%9E%E9%9F%B3%E8%BD%89%E6%96%87%E5%AD%97/" title="用 llama.cpp 與 TypeScript 實作 Gemma 4 語音轉文字">語音轉文字的實作</a> ）。</p>
 </blockquote>
 <ol start="3">
-<li>下載完成後，右下角會跳出通知，按下 <strong>Load Model</strong> 將模型載入記憶體（之後也可以在 <strong>Model Server</strong> 頁面按 <strong>Load Model</strong> 或 <code>Ctrl + L</code> 選擇要載入的模型）。旁邊的 <strong>Use in New Chat</strong> 則是在 LM Studio 內建的聊天介面中試用模型，本文的實作都透過 API 呼叫，因此選擇 <strong>Load Model</strong> ：<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/6_lm_studio_load_model.png" class="">
-接著點選左側側邊欄的 <strong>Model Server</strong> ，打開上方的 <strong>Status</strong> 開關，顯示 <strong>Running</strong> 即代表本機伺服器已啟動，位址為 <code>http://127.0.0.1:1234</code> 。 <strong>Loaded Models</strong> 中的模型標示為 <strong>READY</strong> 後就可以呼叫，右側的 <strong>API Model Identifier</strong> （ <code>google/gemma-4-e4b</code> ）就是程式中 <code>model</code> 參數要填入的名稱：<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/7_lm_studio_start_server.png" class=""></li>
+<li>下載完成後，右下角會跳出通知，按下 <strong>Load Model</strong> 將模型載入記憶體（之後也可以在 <strong>Model Server</strong> 頁面按 <strong>Load Model</strong> 或 <code>Ctrl + L</code> 選擇要載入的模型）。旁邊的 <strong>Use in New Chat</strong> 則是在 LM Studio 內建的聊天介面中試用模型，本文的實作都透過 API 呼叫，因此選擇 <strong>Load Model</strong> ：<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/6_lm_studio_load_model.png" class="">
+接著點選左側側邊欄的 <strong>Model Server</strong> ，打開上方的 <strong>Status</strong> 開關，顯示 <strong>Running</strong> 即代表本機伺服器已啟動，位址為 <code>http://127.0.0.1:1234</code> 。 <strong>Loaded Models</strong> 中的模型標示為 <strong>READY</strong> 後就可以呼叫，右側的 <strong>API Model Identifier</strong> （ <code>google/gemma-4-e4b</code> ）就是程式中 <code>model</code> 參數要填入的名稱：<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/7_lm_studio_start_server.png" class=""></li>
 </ol>
 <blockquote>
 <p><strong>注意：</strong> 按視窗右上角的 X 只會把 LM Studio 縮到系統匣，伺服器與已載入的模型仍會繼續執行，並持續占用記憶體與 VRAM 。不使用時，請在系統匣的 LM Studio 圖示按右鍵選擇 <strong>Quit</strong> ，或用下方的 <code>lms unload --all</code> 與 <code>lms server stop</code> 停止。</p>
@@ -483,12 +491,12 @@ lms server stop<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <p>伺服器啟動後，用以下指令確認模型已可供呼叫：</p>
 <pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">curl.exe http://localhost:1234/v1/models<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/8_curl.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/8_curl.png" class="">
 
 <blockquote>
 <p>Context 長度越長， KV cache 佔用的記憶體就越多。雖然 Gemma 4 最高支援 256K ，日常使用設定 8K 至 32K 就足夠，需要分析長文件時再調高。從圖形介面按 <strong>Load Model</strong> 載入時，預設 context 長度為 8K （可用 <code>lms ps</code> 確認），若要調整，可以在 <strong>Model Server</strong> 頁面右側的 <strong>Load</strong> 分頁修改後重新載入。</p>
 </blockquote>
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/9_lms_ps.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/9_lms_ps.png" class="">
 
 <h2 id="實作一：本機聊天"><a href="#實作一：本機聊天" class="headerlink" title="實作一：本機聊天"></a>實作一：本機聊天</h2><p>以下範例都使用 Node.js 22 以上版本與官方 <a target="_blank" rel="noopener" href="https://www.npmjs.com/package/openai"><code>openai</code></a> 套件（ Node.js 22 是 <code>openai</code> 套件的最低需求）。先建立專案：</p>
 <pre class="line-numbers language-bash" data-language="bash"><code class="language-bash"><span class="token function">mkdir</span> gemma-lmstudio-typescript
@@ -532,7 +540,7 @@ lms server stop<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <p>執行：</p>
 <pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">npx tsx chat.ts<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/10_chat_message_content.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/10_chat_message_content.png" class="">
 
 <p><strong>說明：</strong></p>
 <ul>
@@ -606,7 +614,7 @@ lms server stop<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <p>執行：</p>
 <pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">npx tsx receipt.ts ./my-receipt.jpg<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/11_receipt_format_date.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/11_receipt_format_date.png" class="">
 
 <p><strong>說明：</strong></p>
 <ul>
@@ -619,7 +627,7 @@ lms server stop<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <pre class="line-numbers language-typescript" data-language="typescript"><code class="language-typescript">date<span class="token operator">:</span> <span class="token punctuation">&#123;</span> type<span class="token operator">:</span> <span class="token string">'string'</span><span class="token punctuation">,</span> description<span class="token operator">:</span> <span class="token string">'格式為 YYYY-MM-DD'</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
 <p>結果模型照著收據上的寫法輸出了 <code>&#39;2024年8月7日&#39;</code> 。下圖左邊是收據，右下是當時 Gemma 4 E4B 的輸出；右上則是在 <a target="_blank" rel="noopener" href="https://gemini.google.com/">Gemini App</a> 網頁版以 3.5 Flash-Lite 讀取同一張收據的結果，供對照參考：</p>
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/12_receipt_message_content.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/12_receipt_message_content.png" class="">
 
 <p>原因是語法約束只會強制 JSON Schema 中的結構性規則（型別、 <code>enum</code> 、 <code>required</code> 、 <code>pattern</code> 、 <code>format</code> 等）， <code>description</code> 只是給模型的提示，模型可以不遵守。假設以「請把 date 原樣填入『2024年8月7日』這幾個中文字，絕對不要轉換成其他格式。」的提示測試三種寫法，各執行兩次：</p>
 <table>
@@ -757,11 +765,11 @@ lms server stop<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <p>對任一 Angular 專案執行：</p>
 <pre class="line-numbers language-bash" data-language="bash"><code class="language-bash">npx tsx agent.ts <span class="token punctuation">..</span>/my-angular-app<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
 
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/13_tools_result.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/13_tools_result.png" class="">
 
 <p>如上圖所示，模型先呼叫 <code>get_dependencies</code> 取得 <code>@angular/core</code> 版本，再呼叫 <code>read_file</code> 讀取 <code>src/app/app.config.ts</code> ，最後彙整兩者的結果回答。</p>
 <p>若指定的目錄不對（例如目錄中沒有 <code>package.json</code> ），兩個工具都會回傳錯誤字串，模型會據此說明原因並建議確認路徑，程式不會中止：</p>
-<img data-src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/14_tools_file_not_found.png" class="">
+<img loading="lazy" src="/2026/11/01/%E5%9C%A8%E5%9C%B0%E7%AB%AF%E5%9F%B7%E8%A1%8C-Gemma-4-%E7%94%A8-LM-Studio-%E8%88%87-TypeScript-%E6%89%93%E9%80%A0%E9%9B%A2%E7%B7%9A-AI-%E5%B7%A5%E4%BD%9C%E6%B5%81/14_tools_file_not_found.png" class="">
 
 <p><strong>說明：</strong></p>
 <ul>
@@ -885,6 +893,11 @@ lms server stop<span aria-hidden="true" class="line-numbers-rows"><span></span><
   </footer>
 
   
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
   <div class="back-to-top" role="button" aria-label="Back to top">
     <i class="fa fa-arrow-up fa-lg"></i>
     <span>0%</span>
@@ -894,31 +907,8 @@ lms server stop<span aria-hidden="true" class="line-numbers-rows"><span></span><
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
-
-
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/lozad.js/1.16.0/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous"></script>
-<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/next-boot.js"></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.4.1/search.js" integrity="sha256-1kfA5uHPf65M5cphT2dvymhkuyHPQp5A53EGZOnOLmc=" crossorigin="anonymous"></script>
-<script src="/js/third-party/search/local-search.js"></script>
-
-
-  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.min.js","integrity":"sha256-TtLOdUA8mstPoO6sGvHIGx2ceXrrX4KgIItO06XOn8A="}}</script>
-  <script src="/js/third-party/tags/mermaid.js"></script>
-
-
-
-
-
-  
-
-
-
-
-<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"github-dark"}</script>
-<script src="/js/third-party/comments/utterances.js"></script>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"Kun-Neng/kun-neng.github.io-utterances","issue_term":"title","theme":"preferred-color-scheme"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
 
 </body>
 </html>
